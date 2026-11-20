@@ -29,23 +29,17 @@ public class CategoryServiceImp implements CategoryService {
 
     @Override
     public Category updateCategory(Long id, Category category) {
-        try {
-            Category existingCategory = categoryRepository.findById(id).get();
-            existingCategory.setCategoryName(category.getCategoryName());
-            return categoryRepository.save(existingCategory);
-        }catch(Exception e){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Category Not Found");
-        }
+        categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category Not Found"));
+        category.setCategoryId(id);
+        return categoryRepository.save(category);
     }
 
     @Override
     public void deleteCategory(Long id) {
-        Boolean categoryExists = categoryRepository.findById(id).isPresent();
-        if (categoryExists) {
-            categoryRepository.deleteById(id);
-        }else{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Category Not Found");
-        }
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category Not Found"));
+        categoryRepository.delete(category);
     }
 
 }
