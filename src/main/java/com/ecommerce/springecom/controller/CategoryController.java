@@ -33,25 +33,25 @@ public class CategoryController {
     }
 
     @PostMapping("/admin/category")
-    public ResponseEntity<Category> postMethodName(@RequestBody Category category) {
+    public ResponseEntity<Category> createCategory(@RequestBody Category category) {
         return new ResponseEntity<>(categoryService.createCategory(category), HttpStatus.CREATED);
     }
     
     @PutMapping("/admin/categories/{id}")
-    public ResponseEntity<Category> putMethodName(@PathVariable Long id, @RequestBody Category category) {
+    public ResponseEntity<?> updateCategory(@PathVariable Long id, @RequestBody Category category) {
         try {
             Category savedCategory = categoryService.updateCategory(id, category);
             return new ResponseEntity<>(savedCategory, HttpStatus.OK);
         } catch (ResponseStatusException e) {
-            return new ResponseEntity<>(new Category(null, null), e.getStatusCode());
+            return new ResponseEntity<>(e.getReason(), e.getStatusCode());
         }
     }
 
     @DeleteMapping("/admin/categories/{id}")
-    public ResponseEntity<String> deleteMethodName(@PathVariable Long id) {
+    public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
         try {
             categoryService.deleteCategory(id);
-            return ResponseEntity.ok("OK");
+            return ResponseEntity.noContent().build();
         } catch (ResponseStatusException e) {
             return new ResponseEntity<>(e.getReason(), e.getStatusCode());
         }
