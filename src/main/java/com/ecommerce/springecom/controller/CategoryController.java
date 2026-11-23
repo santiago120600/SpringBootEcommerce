@@ -17,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.service.CategoryService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api")
 public class CategoryController {
@@ -33,12 +35,12 @@ public class CategoryController {
     }
 
     @PostMapping("/admin/category")
-    public ResponseEntity<Category> createCategory(@RequestBody Category category) {
+    public ResponseEntity<Category> createCategory(@Valid @RequestBody Category category) {
         return new ResponseEntity<>(categoryService.createCategory(category), HttpStatus.CREATED);
     }
     
     @PutMapping("/admin/categories/{id}")
-    public ResponseEntity<?> updateCategory(@PathVariable Long id, @RequestBody Category category) {
+    public ResponseEntity<?> updateCategory(@PathVariable Long id, @Valid @RequestBody Category category) {
         try {
             Category savedCategory = categoryService.updateCategory(id, category);
             return new ResponseEntity<>(savedCategory, HttpStatus.OK);
