@@ -42,4 +42,10 @@ public class CategoryServiceImp implements CategoryService {
         categoryRepository.delete(category);
     }
 
+    @Override
+    public Category getCategoryById(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category Not Found"));
+    }
+
 }
