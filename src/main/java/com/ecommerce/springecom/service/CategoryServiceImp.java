@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.ecommerce.springecom.exceptions.APIException;
 import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.repository.CategoryRepository;
@@ -18,11 +19,19 @@ public class CategoryServiceImp implements CategoryService {
 
     @Override
     public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
+        List<Category> categories = categoryRepository.findAll();
+        if(categories.isEmpty()){
+            throw new APIException("No categories");
+        }
+        return categories;
     }
 
     @Override
     public Category createCategory(Category category) {
+        Category existingCategory = categoryRepository.findByCategoryName(category.getCategoryName());
+        if(existingCategory != null){
+            throw new APIException("Category with name " + category.getCategoryName() + " already exists");
+        }
         return categoryRepository.save(category);
     }
 
