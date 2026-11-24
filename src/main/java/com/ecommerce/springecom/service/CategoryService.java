@@ -4,7 +4,7 @@ import com.ecommerce.springecom.payload.CategoryDTO;
 import com.ecommerce.springecom.payload.CategoryResponse;
 
 public interface CategoryService {
-    CategoryResponse getAllCategories();
+    CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize);
     CategoryDTO getCategoryById(Long id);
     CategoryDTO createCategory(CategoryDTO categoryDTO);
     CategoryDTO updateCategory(Long id, CategoryDTO categoryDTO);
