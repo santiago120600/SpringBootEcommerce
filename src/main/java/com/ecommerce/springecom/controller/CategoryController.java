@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.CategoryDTO;
 import com.ecommerce.springecom.payload.CategoryResponse;
 import com.ecommerce.springecom.service.CategoryService;
@@ -30,8 +31,8 @@ public class CategoryController {
 
     @GetMapping("/public/categories")
     public ResponseEntity<CategoryResponse> getAllCategories(
-        @RequestParam(name = "pageNumber") Integer pageNumber,
-        @RequestParam(name = "pageSize") Integer pageSize
+        @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
+        @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize
     ) {
         return new ResponseEntity<>(categoryService.getAllCategories(pageNumber, pageSize), HttpStatus.OK);
     }
