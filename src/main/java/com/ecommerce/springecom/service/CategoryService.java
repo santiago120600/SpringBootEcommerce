@@ -1,11 +1,10 @@
 package com.ecommerce.springecom.service;
 
-import java.util.List;
-
 import com.ecommerce.springecom.model.Category;
+import com.ecommerce.springecom.payload.CategoryResponse;
 
 public interface CategoryService {
-    List<Category> getAllCategories();
+    CategoryResponse getAllCategories();
     Category getCategoryById(Long id);
     Category createCategory(Category category);
     Category updateCategory(Long id, Category category);
