@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ecommerce.springecom.model.Category;
+import com.ecommerce.springecom.payload.CategoryDTO;
 import com.ecommerce.springecom.payload.CategoryResponse;
 import com.ecommerce.springecom.service.CategoryService;
 
@@ -33,25 +33,23 @@ public class CategoryController {
     }
 
     @GetMapping("/public/categories/{id}")
-    public ResponseEntity<?> getCategoryById(@PathVariable Long id) {
+    public ResponseEntity<CategoryDTO> getCategoryById(@PathVariable Long id) {
         return new ResponseEntity<>(categoryService.getCategoryById(id), HttpStatus.OK);
     }
 
     @PostMapping("/admin/category")
-    public ResponseEntity<Category> createCategory(@Valid @RequestBody Category category) {
-        return new ResponseEntity<>(categoryService.createCategory(category), HttpStatus.CREATED);
+    public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) {
+        return new ResponseEntity<>(categoryService.createCategory(categoryDTO), HttpStatus.CREATED);
     }
 
     @PutMapping("/admin/categories/{id}")
-    public ResponseEntity<?> updateCategory(@PathVariable Long id, @Valid @RequestBody Category category) {
-        Category savedCategory = categoryService.updateCategory(id, category);
-        return new ResponseEntity<>(savedCategory, HttpStatus.OK);
+    public ResponseEntity<CategoryDTO> updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryDTO categoryDTO) {
+        return new ResponseEntity<>(categoryService.updateCategory(id, categoryDTO), HttpStatus.OK);
     }
 
     @DeleteMapping("/admin/categories/{id}")
-    public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
-        categoryService.deleteCategory(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<CategoryDTO> deleteCategory(@PathVariable Long id) {
+        return new ResponseEntity<>(categoryService.deleteCategory(id), HttpStatus.OK);
     }
 
 }
