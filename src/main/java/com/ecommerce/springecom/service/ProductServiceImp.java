@@ -79,8 +79,18 @@ public class ProductServiceImp implements ProductService {
 
     @Override
     public ProductDTO updateProduct(Long id, ProductDTO ProductDTO) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateProduct'");
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", id));
+        product.setProductName(ProductDTO.getProductName());
+        product.setDescription(ProductDTO.getDescription());
+        product.setImage(ProductDTO.getImage());
+        product.setQuantity(ProductDTO.getQuantity());
+        product.setPrice(ProductDTO.getPrice());
+        product.setDiscount(ProductDTO.getDiscount());
+        double specialPrice = product.getPrice() - ((ProductDTO.getDiscount() * 0.01) * ProductDTO.getPrice());
+        product.setSpecialPrice(specialPrice);
+        Product updatedProduct = productRepository.save(product);
+        return modelMapper.map(updatedProduct, ProductDTO.class);
     }
 
     @Override
