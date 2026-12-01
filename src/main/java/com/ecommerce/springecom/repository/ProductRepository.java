@@ -10,4 +10,6 @@ import com.ecommerce.springecom.model.Product;
 
 public interface ProductRepository extends JpaRepository<Product, Long>{
     public Page<Product> findByCategory(Category category, Pageable pageable);
+
+    public Page<Product> findByProductNameLikeIgnoreCase(String keyword, Pageable pageDetails);
 }
