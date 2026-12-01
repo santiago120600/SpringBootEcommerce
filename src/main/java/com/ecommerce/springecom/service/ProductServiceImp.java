@@ -71,7 +71,7 @@ public class ProductServiceImp implements ProductService {
         product.setQuantity(productDTO.getQuantity());
         product.setPrice(productDTO.getPrice());
         product.setDiscount(productDTO.getDiscount());
-        double specialPrice = product.getPrice() - ((productDTO.getDiscount() * 0.01) * productDTO.getPrice());
+        double specialPrice = calculateSpecialPrice(productDTO.getPrice(), productDTO.getDiscount());
         product.setSpecialPrice(specialPrice);
         Product savedProduct = productRepository.save(product);
         return modelMapper.map(savedProduct, ProductDTO.class);
@@ -87,7 +87,7 @@ public class ProductServiceImp implements ProductService {
         product.setQuantity(ProductDTO.getQuantity());
         product.setPrice(ProductDTO.getPrice());
         product.setDiscount(ProductDTO.getDiscount());
-        double specialPrice = product.getPrice() - ((ProductDTO.getDiscount() * 0.01) * ProductDTO.getPrice());
+        double specialPrice = calculateSpecialPrice(ProductDTO.getPrice(), ProductDTO.getDiscount());
         product.setSpecialPrice(specialPrice);
         Product updatedProduct = productRepository.save(product);
         return modelMapper.map(updatedProduct, ProductDTO.class);
@@ -168,6 +168,10 @@ public class ProductServiceImp implements ProductService {
     public ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getProductsBySeller'");
+    }
+
+    private double calculateSpecialPrice(double price, double discount) {
+        return price - (price * discount / 100.0);
     }
 
 }
