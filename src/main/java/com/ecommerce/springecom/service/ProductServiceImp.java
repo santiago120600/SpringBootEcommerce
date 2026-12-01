@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.springecom.config.AppConstants;
+import com.ecommerce.springecom.exceptions.APIException;
 import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.model.Product;
@@ -19,6 +20,8 @@ import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.payload.ProductResponse;
 import com.ecommerce.springecom.repository.CategoryRepository;
 import com.ecommerce.springecom.repository.ProductRepository;
+import com.ecommerce.springecom.util.PaginationValidator;
+import com.ecommerce.springecom.util.SortUtils;
 
 import lombok.AllArgsConstructor;
 
@@ -36,9 +39,9 @@ public class ProductServiceImp implements ProductService {
 
     @Override
     public ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
-        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
-        ? Sort.by(sortBy).ascending()
-        : Sort.by(sortBy).descending();
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
 
         Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
 
@@ -47,6 +50,10 @@ public class ProductServiceImp implements ProductService {
         List<ProductDTO> products = productPage.getContent().stream()
             .map(product -> modelMapper.map(product, ProductDTO.class))
             .toList();
+
+        if (products.isEmpty()) {
+            throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
+        }
 
         ProductResponse productResponse = new ProductResponse();
         productResponse.setContent(products);
@@ -68,6 +75,10 @@ public class ProductServiceImp implements ProductService {
     @Override
     public ProductDTO createProduct(ProductDTO productDTO, Long categoryId) {
         Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId));
+        Product existingProduct = productRepository.findByProductName(productDTO.getProductName());
+        if (existingProduct != null) {
+            throw new APIException("Product with name " + productDTO.getProductName() + " already exists");
+        }
         Product product = new Product();
         product.setCategory(category);
         product.setProductName(productDTO.getProductName());
@@ -108,9 +119,8 @@ public class ProductServiceImp implements ProductService {
     @Override
     public ProductResponse getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder) {
-        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
 
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId));
@@ -122,6 +132,10 @@ public class ProductServiceImp implements ProductService {
         List<ProductDTO> products = productPage.getContent().stream()
             .map(product -> modelMapper.map(product, ProductDTO.class))
             .toList();
+
+        if (products.isEmpty()) {
+            throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
+        }
 
         ProductResponse productResponse = new ProductResponse();
         productResponse.setContent(products);
@@ -136,9 +150,8 @@ public class ProductServiceImp implements ProductService {
     @Override
     public ProductResponse getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder) {
-        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
 
         Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
 
@@ -148,6 +161,9 @@ public class ProductServiceImp implements ProductService {
                 .map(product -> modelMapper.map(product, ProductDTO.class))
                 .toList();
 
+        if (products.isEmpty()) {
+            throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
+        }
         ProductResponse productResponse = new ProductResponse();
         productResponse.setContent(products);
         productResponse.setLastPage(productPage.isLast());

@@ -15,6 +15,8 @@ import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.payload.CategoryDTO;
 import com.ecommerce.springecom.payload.CategoryResponse;
 import com.ecommerce.springecom.repository.CategoryRepository;
+import com.ecommerce.springecom.util.PaginationValidator;
+import com.ecommerce.springecom.util.SortUtils;
 
 import lombok.AllArgsConstructor;
 
@@ -28,15 +30,15 @@ public class CategoryServiceImp implements CategoryService {
 
     @Override
     public CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
-        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
-        ? Sort.by(sortBy).ascending()
-        : Sort.by(sortBy).descending();
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Category.class, sortBy, sortOrder);
 
         Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
         Page<Category> categoryPage = categoryRepository.findAll(pageDetails);
         List<Category> categories = categoryPage.getContent();
         if (categories.isEmpty()) {
-            throw new APIException("No categories");
+            throw new ResourceNotFoundException("Categories", "pageNumber", pageNumber.longValue());
         }
 
         List<CategoryDTO> categoryDTOs = categories.stream()
@@ -66,6 +68,10 @@ public class CategoryServiceImp implements CategoryService {
         Category category = modelMapper.map(categoryDTO, Category.class);
         categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", id));
+        Category existingCategory = categoryRepository.findByCategoryName(category.getCategoryName());
+        if (existingCategory != null && !existingCategory.getCategoryId().equals(id)) {
+            throw new APIException("Category with name " + category.getCategoryName() + " already exists");
+        }
         category.setCategoryId(id);
         return modelMapper.map(categoryRepository.save(category), CategoryDTO.class);
     }
