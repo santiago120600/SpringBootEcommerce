@@ -1,5 +1,7 @@
 package com.ecommerce.springecom.service;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.payload.ProductResponse;
 
@@ -21,7 +23,7 @@ public interface ProductService {
     ProductResponse getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder);
 
-    ProductDTO updateProductImage(Long productId);
+    ProductDTO updateProductImage(Long productId, MultipartFile image);
 
     Long getProductCount();
 

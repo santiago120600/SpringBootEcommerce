@@ -25,6 +25,7 @@ public class Product {
 
     private String description;
     
+    @Column(unique = true)
     private String image;
     
     @Column(nullable = false)

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.ProductDTO;
@@ -74,9 +75,10 @@ public class ProductController {
         return new ResponseEntity<>(productService.updateProduct(productId, productDTO), HttpStatus.OK);
     }
 
-    @PutMapping("/products/{productId}/image")
-    public ResponseEntity<ProductDTO> updateProductImage(@PathVariable Long productId) {
-        return new ResponseEntity<>(productService.updateProductImage(productId), HttpStatus.OK);
+    @PutMapping("/public/products/{productId}/image")
+    public ResponseEntity<ProductDTO> updateProductImage(@PathVariable Long productId, 
+        @RequestParam("image")MultipartFile image) {
+        return new ResponseEntity<>(productService.updateProductImage(productId, image), HttpStatus.OK);
     }
 
     @DeleteMapping("/admin/products/{productId}")

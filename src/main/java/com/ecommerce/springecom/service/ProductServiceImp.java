@@ -1,6 +1,12 @@
 package com.ecommerce.springecom.service;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -8,7 +14,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.model.Product;
@@ -155,9 +163,20 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public ProductDTO updateProductImage(Long productId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateProductImage'");
+    public ProductDTO updateProductImage(Long productId, MultipartFile image) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
+
+        String fileName;
+        try {
+            fileName = uploadImage(image, AppConstants.PRODUCT_IMAGE_PATH);
+            product.setImage(fileName);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        Product updatedProduct = productRepository.save(product);
+        return modelMapper.map(updatedProduct, ProductDTO.class);
     }
 
     @Override
@@ -174,6 +193,22 @@ public class ProductServiceImp implements ProductService {
 
     private double calculateSpecialPrice(double price, double discount) {
         return price - (price * discount / 100.0);
+    }
+
+    private String uploadImage(MultipartFile file, String path) throws IOException {
+        String originalFileName = file.getOriginalFilename();
+
+        String randomId = UUID.randomUUID().toString();
+
+        String fileName = randomId.concat(originalFileName.substring(originalFileName.lastIndexOf('.')));
+
+        Path uploadDirectory = Paths.get(path).toAbsolutePath().normalize();
+        Files.createDirectories(uploadDirectory);
+        Path destination = uploadDirectory.resolve(fileName);
+        try (InputStream inputStream = file.getInputStream()) {
+            Files.copy(inputStream, destination);
+        }
+        return fileName;
     }
 
 }
