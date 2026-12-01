@@ -72,7 +72,7 @@ public class ProductServiceImp implements ProductService {
         product.setCategory(category);
         product.setProductName(productDTO.getProductName());
         product.setDescription(productDTO.getDescription());
-        product.setImage(productDTO.getImage());
+        product.setImage(AppConstants.DEFAULT_PRODUCT_IMAGE);
         product.setQuantity(productDTO.getQuantity());
         product.setPrice(productDTO.getPrice());
         product.setDiscount(productDTO.getDiscount());
@@ -88,7 +88,6 @@ public class ProductServiceImp implements ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", id));
         product.setProductName(ProductDTO.getProductName());
         product.setDescription(ProductDTO.getDescription());
-        product.setImage(ProductDTO.getImage());
         product.setQuantity(ProductDTO.getQuantity());
         product.setPrice(ProductDTO.getPrice());
         product.setDiscount(ProductDTO.getDiscount());
