@@ -1,12 +1,7 @@
 package com.ecommerce.springecom.service;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
-import java.util.UUID;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -34,6 +29,8 @@ public class ProductServiceImp implements ProductService {
     private ProductRepository productRepository;
 
     private CategoryRepository categoryRepository;
+
+    private FileService fileService;
 
     private ModelMapper modelMapper;
 
@@ -169,7 +166,7 @@ public class ProductServiceImp implements ProductService {
 
         String fileName;
         try {
-            fileName = uploadImage(image, AppConstants.PRODUCT_IMAGE_PATH);
+            fileName = fileService.uploadImage(image, AppConstants.PRODUCT_IMAGE_PATH);
             product.setImage(fileName);
         } catch (IOException e) {
             e.printStackTrace();
@@ -193,22 +190,6 @@ public class ProductServiceImp implements ProductService {
 
     private double calculateSpecialPrice(double price, double discount) {
         return price - (price * discount / 100.0);
-    }
-
-    private String uploadImage(MultipartFile file, String path) throws IOException {
-        String originalFileName = file.getOriginalFilename();
-
-        String randomId = UUID.randomUUID().toString();
-
-        String fileName = randomId.concat(originalFileName.substring(originalFileName.lastIndexOf('.')));
-
-        Path uploadDirectory = Paths.get(path).toAbsolutePath().normalize();
-        Files.createDirectories(uploadDirectory);
-        Path destination = uploadDirectory.resolve(fileName);
-        try (InputStream inputStream = file.getInputStream()) {
-            Files.copy(inputStream, destination);
-        }
-        return fileName;
     }
 
 }
