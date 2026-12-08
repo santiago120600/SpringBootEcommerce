@@ -69,6 +69,13 @@ public class JwtUtils {
         return cookie;
     }
 
+    public ResponseCookie getCleanJwtCookie() {
+        ResponseCookie cookie = ResponseCookie.from(jwtCookie, null).path("/api").maxAge(jwtCookieExpirationSec)
+                .httpOnly(false)
+                .build();
+        return cookie;
+    }
+
     public String generateTokenFromUsername(UserDetails userDetails) {
         String username = userDetails.getUsername();
         return Jwts.builder()
