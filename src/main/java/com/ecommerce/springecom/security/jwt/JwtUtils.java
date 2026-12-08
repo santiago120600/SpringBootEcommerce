@@ -8,8 +8,12 @@ import javax.crypto.SecretKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.WebUtils;
+
+import com.ecommerce.springecom.security.services.UserDetailsImpl;
 
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -17,6 +21,7 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Component
@@ -27,9 +32,16 @@ public class JwtUtils {
     @Value("${spring.app.jwt.expirationMs}")
     private int jwtExpirationMs;
 
+    @Value("${spring.app.jwt.cookie.expirationSec}")
+    private int jwtCookieExpirationSec;
+
+    @Value("${spring.app.jwt.cookie-name}")
+    private String jwtCookie;
+
     @Value("${spring.app.jwt.secret}")
     private String jwtSecret;
 
+    @Deprecated
     public String getJwtFromHeader(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
         logger.debug("Authorization Header: {}", bearerToken);
@@ -38,6 +50,23 @@ public class JwtUtils {
         }
         logger.warn("Invalid Authorization Header");
         return null;
+    }
+
+    public String getJwtFromCookies(HttpServletRequest request) {
+        Cookie cookie = WebUtils.getCookie(request, jwtCookie);
+        if (cookie != null) {
+            return cookie.getValue();
+        } else {
+            return null;
+        }
+    }
+
+    public ResponseCookie generateJwtCookie(UserDetailsImpl userPrincipal) {
+        String jwt = generateTokenFromUsername(userPrincipal);
+        ResponseCookie cookie = ResponseCookie.from(jwtCookie, jwt).path("/api").maxAge(jwtCookieExpirationSec)
+                .httpOnly(false)
+                .build();
+        return cookie;
     }
 
     public String generateTokenFromUsername(UserDetails userDetails) {
