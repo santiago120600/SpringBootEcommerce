@@ -1,9 +1,9 @@
 INSERT INTO USERS (USERNAME, EMAIL, PASSWORD) VALUES
-('santiago', 'santiago@gmail.com', '{noop}password'),
-('santiago1', 'santiago1@gmail.com', '{noop}password'),
-('santiago2', 'santiago2@gmail.com', '{noop}password'),
-('santiago3', 'santiago3@gmail.com', '{noop}password'),
-('santiago4', 'santiago4@gmail.com', '{noop}password');
+('santiago', 'santiago@gmail.com', '$2a$12$wBrGjX5WQZbDo6ATQ9MVSemoapBUxmdo.SDrbtDloTkWIEXp/vA1G'),
+('santiago1', 'santiago1@gmail.com', '$2a$12$V3NCU3JfvTy6AruhuMpDCOB2melwIn12A/Jgdwm2wX0053YUegJJu'),
+('santiago2', 'santiago2@gmail.com', '$2a$12$N2cxMIOjaGZVPrPtRXQzMOM4aNl7sS4QeGf7odf68UdZyoOsQUEw6'),
+('santiago3', 'santiago3@gmail.com', '$2a$12$b6aJYgbXLEF0qxeXSSRGDeRm9QrRgNx2QN8gLX/BKmH9BNIotKn/i'),
+('santiago4', 'santiago4@gmail.com', '$2a$12$9nDH38K9PsvJt4o0P.ui2..hXx2zaBzfh/xnVbxd3WBMWIiNGUhmu');
 
 INSERT INTO Categories (category_name) VALUES
     ('Mens T-Shirts'),
