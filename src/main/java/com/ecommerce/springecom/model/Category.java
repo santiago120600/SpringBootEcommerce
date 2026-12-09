@@ -29,7 +29,7 @@ public class Category {
 
     @NotBlank
     @Size(min = 5, message = "Category name must contain at least 5 characters")
-    @Column(unique = true)
+    @Column(name = "category_name", unique = true)
     private String categoryName;
 
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)

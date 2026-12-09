@@ -30,26 +30,32 @@ public class Address {
 
     @NotBlank
     @Size(min = 3, max = 100, message = "Street must be between 3 and 100 characters")
+    @Column(name = "street")
     private String street;
 
     @NotBlank
     @Size(min = 3, max = 100, message = "Building name must be between 3 and 100 characters")
+    @Column(name = "building_name")
     private String buildingName;
 
     @NotBlank
     @Size(min = 3, max = 100, message = "City must be between 3 and 100 characters")
+    @Column(name = "city")
     private String city;
 
     @NotBlank
     @Size(min = 3, max = 100, message = "State must be between 3 and 100 characters")
+    @Column(name = "state")
     private String state;
 
     @NotBlank
     @Size(min = 3, max = 100, message = "Country must be between 3 and 100 characters")
+    @Column(name = "country")
     private String country;
 
     @NotBlank
     @Size(min = 3, max = 20, message = "Zip code must be between 3 and 20 characters")
+    @Column(name = "zip_code")
     private String zipCode;
 
     @ToString.Exclude
