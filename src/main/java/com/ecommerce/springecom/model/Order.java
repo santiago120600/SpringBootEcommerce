@@ -6,6 +6,8 @@ import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,8 +31,6 @@ public class Order {
     @Column(name = "order_id")
     private Long orderId;
 
-    // @Column(name = "email")
-    // private String email;
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
@@ -39,7 +39,8 @@ public class Order {
     private Date orderDate;
 
     @Column(name = "order_status")
-    private String orderStatus;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus orderStatus;
 
     @Column(name = "total_amount")
     private double totalAmount;

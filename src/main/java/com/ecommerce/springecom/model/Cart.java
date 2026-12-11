@@ -38,12 +38,6 @@ public class Cart {
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
     private User user;
 
-    // @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-    // @JoinTable(name = "cart_items", 
-    // joinColumns = @JoinColumn(name = "cart_id", referencedColumnName = "cart_id"), 
-    // inverseJoinColumns = @JoinColumn(name = "product_id", referencedColumnName = "product_id"))
-    // private List<Product> products = new ArrayList<>();
-
     @OneToMany(mappedBy = "cart", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private List<CartItem> cartItems = new ArrayList<>();
 }
