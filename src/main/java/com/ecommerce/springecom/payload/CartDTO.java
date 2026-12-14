@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CartDTO {
     private Long cartId;
-    private double total_price = 0.0;
+    private double totalPrice = 0.0;
     private List<ProductDTO> products = new ArrayList<>();
 }

@@ -32,7 +32,8 @@ public class Cart {
 
     @NotNull
     @PositiveOrZero
-    private double total_price = 0.0;
+    @Column(name = "total_price")
+    private double totalPrice = 0.0;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
