@@ -48,7 +48,7 @@ public class CartServiceImp implements CartService {
     public CartDTO addProductToCart(Long productId, Integer quantity) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
-        Cart cart = createCart();
+        Cart cart = getCart();
         Optional<CartItem> existingItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
                 cart.getCartId());
         if (existingItem.isPresent()) {
@@ -75,7 +75,7 @@ public class CartServiceImp implements CartService {
         return mapCartToDTO(cart);
     }
 
-    private Cart createCart() {
+    private Cart getCart() {
         String email = authUtil.loggedInEmail();
         return cartRepository.findByUserEmail(email)
                 .orElseGet(() -> {
@@ -114,21 +114,19 @@ public class CartServiceImp implements CartService {
 
     @Override
     public CartDTO getUserCart() {
-        Cart cart = createCart();
+        Cart cart = getCart();
         return mapCartToDTO(cart);
     }
 
     @Override
     @Transactional
-    public CartDTO updateProductQuantity(Long productId, Integer quantity) {
+    public CartDTO updateProductQuantity(Long productId, Long cartId, Integer quantity) {
         if (quantity == null || quantity <= 0) {
             throw new APIException("Quantity must be a valid positive number");
         }
 
-        String email = authUtil.loggedInEmail();
-        Cart cart = cartRepository.findByUserEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Cart", "User Email",
-                        email));
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
         CartItem cartItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
                 cart.getCartId())
                 .orElseThrow(() -> new ResourceNotFoundException("CartItem",

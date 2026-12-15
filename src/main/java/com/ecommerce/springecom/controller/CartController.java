@@ -53,11 +53,12 @@ public class CartController {
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 
-    @PatchMapping("/cart/products/{productId}")
+    @PatchMapping("/carts/{cartId}/products/{productId}")
     public ResponseEntity<CartDTO> updateProductQuantity(
             @PathVariable Long productId,
+            @PathVariable Long cartId,
             @RequestBody UpdateCartItemQuantityRequest request) {
-        CartDTO cartDTO = cartService.updateProductQuantity(productId,  request.getQuantity());
+        CartDTO cartDTO = cartService.updateProductQuantity(productId, cartId, request.getQuantity());
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 

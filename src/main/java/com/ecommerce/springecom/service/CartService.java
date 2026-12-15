@@ -12,7 +12,7 @@ public interface CartService {
 
     CartDTO getUserCart();
 
-    CartDTO updateProductQuantity(Long productId, Integer quantity);
+    CartDTO updateProductQuantity(Long productId, Long cartId, Integer quantity);
 
     void deleteProductFromCart(Long productId);
 
