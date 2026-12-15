@@ -8,6 +8,7 @@ public class ResourceNotFoundException extends RuntimeException {
     String field;
     String fieldName;
     Long fieldId;
+    String message;
 
     public ResourceNotFoundException(String resourceName, String field, String fieldName) {
         super(String.format("%s not found with %s: %s", resourceName, field, fieldName));
@@ -21,5 +22,11 @@ public class ResourceNotFoundException extends RuntimeException {
         this.resourceName = resourceName;
         this.field = field;
         this.fieldId = fieldId;
+    }
+
+    public ResourceNotFoundException(String resourceName, String message){
+        super(String.format("%s not found with %s", resourceName, message));
+        this.resourceName = resourceName;
+        this.message = message;
     }
 }

@@ -109,6 +109,39 @@ public class CartServiceImp implements CartService {
         return CartResponse;
     }
 
+    @Override
+    public CartDTO getUserCart() {
+        Cart cart = createCart();
+        return mapCartToDTO(cart);
+    }
+
+    @Override
+    public CartDTO updateProductQuantity(Long productId, String operation) {
+        return new CartDTO();
+    }
+
+    @Override
+    @Transactional
+    public void deleteProductFromCart(Long cartId, Long productId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+
+        CartItem cartItem = cartItemRepository.findByProductIdAndCartId(productId, cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("CartItem",
+                        String.format("productId: %d and cartId: %d", productId, cartId)));
+
+        // recalculate total price
+        cart.setTotalPrice(cart.getTotalPrice() - cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity());
+        
+        // Remove by ID because the collection may contain a different entity instance
+        // than the one returned by the cart-item query.
+        cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
+
+        // Delete directly so the row cannot be reintroduced by a stale managed
+        // CartItem instance or by the cart collection merge.
+        cartItemRepository.deleteByCartItemId(cartItem.getCartItemId());
+    }
+
     private CartDTO mapCartToDTO(Cart cart) {
         CartDTO cartDTO = modelMapper.map(cart, CartDTO.class);
         Stream<ProductDTO> productDtoStream = cart.getCartItems().stream().map(item -> {

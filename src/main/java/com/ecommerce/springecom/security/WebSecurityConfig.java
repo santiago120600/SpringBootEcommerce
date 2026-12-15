@@ -20,8 +20,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.ecommerce.springecom.model.AppRole;
+import com.ecommerce.springecom.model.Cart;
+import com.ecommerce.springecom.model.CartItem;
+import com.ecommerce.springecom.model.Product;
 import com.ecommerce.springecom.model.Role;
 import com.ecommerce.springecom.model.User;
+import com.ecommerce.springecom.repository.CartItemRepository;
+import com.ecommerce.springecom.repository.CartRepository;
+import com.ecommerce.springecom.repository.ProductRepository;
 import com.ecommerce.springecom.repository.RoleRepository;
 import com.ecommerce.springecom.repository.UserRepository;
 import com.ecommerce.springecom.security.jwt.AuthEntryPointJwt;
@@ -95,7 +101,8 @@ public class WebSecurityConfig {
 
     @Bean
     public CommandLineRunner initData(RoleRepository roleRepository, UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, CartRepository cartRepository,
+            CartItemRepository cartItemRepository, ProductRepository productRepository) {
         return args -> {
             // Retrieve or create roles
             Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
@@ -140,6 +147,7 @@ public class WebSecurityConfig {
             userRepository.findByUsername("user1").ifPresent(user -> {
                 user.setRoles(userRoles);
                 userRepository.save(user);
+                initializeUserCart(user, cartRepository, cartItemRepository, productRepository);
             });
 
             userRepository.findByUsername("seller1").ifPresent(seller -> {
@@ -152,5 +160,42 @@ public class WebSecurityConfig {
                 userRepository.save(admin);
             });
         };
+    }
+
+    private void initializeUserCart(User user, CartRepository cartRepository,
+            CartItemRepository cartItemRepository, ProductRepository productRepository) {
+        if (cartRepository.findByUserEmail(user.getEmail()).isPresent()) {
+            return;
+        }
+
+        Product classicCottonTShirt = productRepository.findByProductName("Classic Cotton T-Shirt");
+        Product novaXSmartphone = productRepository.findByProductName("Nova X Smartphone");
+        Product everydayCooking = productRepository.findByProductName("Everyday Cooking");
+
+        if (classicCottonTShirt == null || novaXSmartphone == null || everydayCooking == null) {
+            throw new IllegalStateException("Required products for the sample cart were not found");
+        }
+
+        Cart cart = new Cart();
+        cart.setTotalPrice(569.50);
+        cart = cartRepository.save(cart);
+        cart.setUser(user);
+        cart = cartRepository.save(cart);
+
+        saveCartItem(cart, classicCottonTShirt, 30.00, 120.00, cartItemRepository);
+        saveCartItem(cart, novaXSmartphone, 8.00, 500.00, cartItemRepository);
+        saveCartItem(cart, everydayCooking, 15.00, 30.00, cartItemRepository);
+    }
+
+    private void saveCartItem(Cart cart, Product product, double discount, double productPrice,
+            CartItemRepository cartItemRepository) {
+        CartItem cartItem = new CartItem();
+        cartItem.setDiscount(discount);
+        cartItem.setProductPrice(productPrice);
+        cartItem.setQuantity(1);
+        cartItem.setCart(cart);
+        cartItem.setProduct(product);
+        cart.getCartItems().add(cartItem);
+        cartItemRepository.save(cartItem);
     }
 }

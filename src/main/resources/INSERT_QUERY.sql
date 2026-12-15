@@ -73,48 +73,6 @@ INSERT INTO PRODUCTS (PRODUCT_NAME, DESCRIPTION, IMAGE, QUANTITY, PRICE, DISCOUN
     ('Building Block Set', 'Creative building block set for ages 6 and up.', 'Building Block Set.png', 40, 40.00, 10, 36.00, 5, 4),
     ('Carry-On Travel Luggage', 'Lightweight carry-on suitcase with spinner wheels and a telescoping handle.', 'Carry-On Travel Luggage.png', 16, 130.00, 15, 110.50, 20, 5);
 
-INSERT INTO carts (total_price, user_id)
-SELECT 84.00, user_id FROM users WHERE username = 'santiago'
-UNION ALL
-SELECT 460.00, user_id FROM users WHERE username = 'santiago1'
-UNION ALL
-SELECT 25.50, user_id FROM users WHERE username = 'santiago2'
-UNION ALL
-SELECT 79.20, user_id FROM users WHERE username = 'santiago3'
-UNION ALL
-SELECT 108.00, user_id FROM users WHERE username = 'santiago4';
-
-INSERT INTO cart_items (discount, product_price, quantity, cart_id, product_id)
-SELECT 30.00, 84.00, 1, c.cart_id, p.product_id
-FROM carts c
-JOIN users u ON u.user_id = c.user_id
-JOIN products p ON p.product_name = 'Classic Cotton T-Shirt'
-WHERE u.username = 'santiago'
-UNION ALL
-SELECT 8.00, 460.00, 1, c.cart_id, p.product_id
-FROM carts c
-JOIN users u ON u.user_id = c.user_id
-JOIN products p ON p.product_name = 'Nova X Smartphone'
-WHERE u.username = 'santiago1'
-UNION ALL
-SELECT 15.00, 25.50, 1, c.cart_id, p.product_id
-FROM carts c
-JOIN users u ON u.user_id = c.user_id
-JOIN products p ON p.product_name = 'Everyday Cooking'
-WHERE u.username = 'santiago2'
-UNION ALL
-SELECT 12.00, 79.20, 1, c.cart_id, p.product_id
-FROM carts c
-JOIN users u ON u.user_id = c.user_id
-JOIN products p ON p.product_name = 'Wireless Bluetooth Headphones'
-WHERE u.username = 'santiago3'
-UNION ALL
-SELECT 10.00, 108.00, 1, c.cart_id, p.product_id
-FROM carts c
-JOIN users u ON u.user_id = c.user_id
-JOIN products p ON p.product_name = 'Compact Air Fryer'
-WHERE u.username = 'santiago4';
-
 INSERT INTO payments (payment_method) VALUES
     ('Credit Card'),
     ('PayPal'),
