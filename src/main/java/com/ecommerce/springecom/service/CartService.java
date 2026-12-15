@@ -13,6 +13,8 @@ public interface CartService {
 
     CartDTO updateProductQuantity(Long productId, String operation);
 
+    void deleteProductFromCart(Long productId);
+
     void deleteProductFromCart(Long cartId, Long productId);
 
 }

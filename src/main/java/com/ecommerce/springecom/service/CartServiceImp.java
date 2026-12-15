@@ -43,12 +43,13 @@ public class CartServiceImp implements CartService {
     private AuthUtil authUtil;
 
     @Override
+    @Transactional
     public CartDTO addProductToCart(Long productId, Integer quantity) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
         Cart cart = createCart();
-        Optional<CartItem> existingItem =
-                cartItemRepository.findByProductProductIdAndCartCartId(productId, cart.getCartId());
+        Optional<CartItem> existingItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
+                cart.getCartId());
         if (existingItem.isPresent()) {
             throw new APIException(String.format("Product with productId: %s is already in the cart", productId));
         }
@@ -68,7 +69,7 @@ public class CartServiceImp implements CartService {
         cartItem.setProductPrice(product.getPrice());
         cart.getCartItems().add(cartItem);
         cartItemRepository.save(cartItem);
-        cart.setTotalPrice(cart.getTotalPrice() + (product.getSpecialPrice() * quantity));
+        updateTotalPriceOnAdd(cart, cartItem);
         cartRepository.save(cart);
         return mapCartToDTO(cart);
     }
@@ -123,6 +124,25 @@ public class CartServiceImp implements CartService {
 
     @Override
     @Transactional
+    public void deleteProductFromCart(Long productId) {
+        String email = authUtil.loggedInEmail();
+        Cart cart = cartRepository.findByUserEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "User Email",
+                        email));
+        CartItem cartItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
+                cart.getCartId())
+                .orElseThrow(() -> new ResourceNotFoundException("CartItem",
+                        String.format("productId: %d and cartId: %d", productId, cart.getCartId())));
+        // recalculate total price
+        updateTotalPriceOnRemove(cart, cartItem);
+
+        cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
+
+        cartItemRepository.deleteById(cartItem.getCartItemId());
+    }
+
+    @Override
+    @Transactional
     public void deleteProductFromCart(Long cartId, Long productId) {
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
@@ -132,13 +152,23 @@ public class CartServiceImp implements CartService {
                         String.format("productId: %d and cartId: %d", productId, cartId)));
 
         // recalculate total price
-        cart.setTotalPrice(cart.getTotalPrice() - cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity());
+        updateTotalPriceOnRemove(cart, cartItem);
 
         // Remove by ID because the collection may contain a different entity instance
         // than the one returned by the cart-item query.
         cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
 
         cartItemRepository.delete(cartItem);
+    }
+
+    private void updateTotalPriceOnAdd(Cart cart, CartItem cartItem) {
+        double itemTotal = cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity();
+        cart.setTotalPrice(cart.getTotalPrice() + itemTotal);
+    }
+
+    private void updateTotalPriceOnRemove(Cart cart, CartItem cartItem) {
+        double itemTotal = cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity();
+        cart.setTotalPrice(cart.getTotalPrice() - itemTotal);
     }
 
     private CartDTO mapCartToDTO(Cart cart) {
