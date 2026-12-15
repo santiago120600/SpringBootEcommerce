@@ -133,14 +133,12 @@ public class CartServiceImp implements CartService {
 
         // recalculate total price
         cart.setTotalPrice(cart.getTotalPrice() - cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity());
-        
+
         // Remove by ID because the collection may contain a different entity instance
         // than the one returned by the cart-item query.
         cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
 
-        // Delete directly so the row cannot be reintroduced by a stale managed
-        // CartItem instance or by the cart collection merge.
-        cartItemRepository.deleteByCartItemId(cartItem.getCartItemId());
+        cartItemRepository.delete(cartItem);
     }
 
     private CartDTO mapCartToDTO(Cart cart) {
