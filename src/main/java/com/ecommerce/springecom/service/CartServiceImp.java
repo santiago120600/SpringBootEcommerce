@@ -47,7 +47,8 @@ public class CartServiceImp implements CartService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
         Cart cart = createCart();
-        Optional<CartItem> existingItem = cartItemRepository.findByProductIdAndCartId(productId, cart.getCartId());
+        Optional<CartItem> existingItem =
+                cartItemRepository.findByProductProductIdAndCartCartId(productId, cart.getCartId());
         if (existingItem.isPresent()) {
             throw new APIException(String.format("Product with productId: %s is already in the cart", productId));
         }
@@ -126,7 +127,7 @@ public class CartServiceImp implements CartService {
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
 
-        CartItem cartItem = cartItemRepository.findByProductIdAndCartId(productId, cartId)
+        CartItem cartItem = cartItemRepository.findByProductProductIdAndCartCartId(productId, cartId)
                 .orElseThrow(() -> new ResourceNotFoundException("CartItem",
                         String.format("productId: %d and cartId: %d", productId, cartId)));
 

@@ -10,8 +10,7 @@ import org.springframework.data.repository.query.Param;
 import com.ecommerce.springecom.model.CartItem;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long>{
-    @Query("SELECT ci FROM CartItem ci WHERE ci.product.id = ?1 AND ci.cart.id = ?2")
-    Optional<CartItem> findByProductIdAndCartId(Long productId, Long cartId);
+    Optional<CartItem> findByProductProductIdAndCartCartId(Long productId, Long cartId);
 
     @Modifying(flushAutomatically = true)
     @Query("DELETE FROM CartItem ci WHERE ci.cartItemId = :cartItemId")
