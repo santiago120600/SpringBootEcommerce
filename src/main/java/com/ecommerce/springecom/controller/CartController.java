@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.APIResponse;
 import com.ecommerce.springecom.payload.CartDTO;
+import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
 import com.ecommerce.springecom.payload.UpdateCartItemQuantityRequest;
 import com.ecommerce.springecom.service.CartService;
@@ -58,6 +59,13 @@ public class CartController {
             @RequestBody UpdateCartItemQuantityRequest request) {
         CartDTO cartDTO = cartService.updateProductQuantity(productId,  request.getQuantity());
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
+    }
+
+    @GetMapping("/carts/{cartId}/items/count")
+    public ResponseEntity<CartItemsCountDTO> getCartProductsCount(
+            @PathVariable Long cartId) {
+        CartItemsCountDTO result = cartService.getCartProductsCount(cartId);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/carts/{cartId}/product/{productId}")

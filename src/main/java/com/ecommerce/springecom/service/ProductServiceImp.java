@@ -192,12 +192,6 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public Long getProductCount() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getProductCount'");
-    }
-
-    @Override
     public ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getProductsBySeller'");

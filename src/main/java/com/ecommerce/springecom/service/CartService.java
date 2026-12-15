@@ -1,6 +1,7 @@
 package com.ecommerce.springecom.service;
 
 import com.ecommerce.springecom.payload.CartDTO;
+import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
 
 public interface CartService {
@@ -16,5 +17,7 @@ public interface CartService {
     void deleteProductFromCart(Long productId);
 
     void deleteProductFromCart(Long cartId, Long productId);
+
+    CartItemsCountDTO getCartProductsCount(Long cartId);
 
 }

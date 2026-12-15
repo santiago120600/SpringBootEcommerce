@@ -25,7 +25,5 @@ public interface ProductService {
 
     ProductDTO updateProductImage(Long productId, MultipartFile image);
 
-    Long getProductCount();
-
     ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 }

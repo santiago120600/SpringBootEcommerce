@@ -97,9 +97,4 @@ public class ProductController {
                 HttpStatus.OK);
     }
 
-    @GetMapping("/admin/products/count")
-    public ResponseEntity<Long> getProductCount() {
-        return new ResponseEntity<>(productService.getProductCount(), HttpStatus.OK);
-    }
-
 }

@@ -17,6 +17,7 @@ import com.ecommerce.springecom.model.Cart;
 import com.ecommerce.springecom.model.CartItem;
 import com.ecommerce.springecom.model.Product;
 import com.ecommerce.springecom.payload.CartDTO;
+import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
 import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.repository.CartItemRepository;
@@ -197,6 +198,24 @@ public class CartServiceImp implements CartService {
         cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
 
         cartItemRepository.delete(cartItem);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CartItemsCountDTO getCartProductsCount(Long cartId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+
+        int totalItems = cart.getCartItems().stream()
+                .mapToInt(CartItem::getQuantity)
+                .sum();
+        int uniqueProducts = (int) cart.getCartItems().stream()
+                .map(CartItem::getProduct)
+                .map(Product::getProductId)
+                .distinct()
+                .count();
+
+        return new CartItemsCountDTO(cartId, totalItems, uniqueProducts);
     }
 
     private void updateTotalPriceOnAdd(Cart cart, CartItem cartItem) {
