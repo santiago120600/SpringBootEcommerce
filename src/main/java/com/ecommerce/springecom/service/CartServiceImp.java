@@ -1,7 +1,10 @@
 package com.ecommerce.springecom.service;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.modelmapper.ModelMapper;
@@ -223,6 +226,54 @@ public class CartServiceImp implements CartService {
         cart.getCartItems().removeIf(ci -> ci.getCartItemId().equals(cartItem.getCartItemId()));
 
         cartItemRepository.delete(cartItem);
+    }
+
+    @Override
+    @Transactional
+    public void deleteProductsFromCart(Long cartId, List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            throw new APIException("At least one productId is required");
+        }
+        if (productIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new APIException("ProductId must be greater than zero");
+        }
+        if (productIds.stream().distinct().count() != productIds.size()) {
+            throw new APIException("Duplicate productId values are not allowed");
+        }
+
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+
+        List<CartItem> itemsToRemove = new ArrayList<>();
+        double removedTotal = 0.0;
+        for (Long productId : productIds) {
+            CartItem cartItem = cartItemRepository
+                    .findByProductProductIdAndCartCartId(productId, cartId)
+                    .orElseThrow(() -> new ResourceNotFoundException("CartItem",
+                            String.format("productId: %d and cartId: %d", productId, cartId)));
+            itemsToRemove.add(cartItem);
+            removedTotal += cartItem.getProduct().getSpecialPrice() * cartItem.getQuantity();
+        }
+
+        Set<Long> cartItemIds = new HashSet<>();
+        itemsToRemove.forEach(ci -> cartItemIds.add(ci.getCartItemId()));
+        cart.setTotalPrice(Math.max(0.0, cart.getTotalPrice() - removedTotal));
+        cart.getCartItems().removeIf(ci -> cartItemIds.contains(ci.getCartItemId()));
+        cartItemRepository.deleteAll(itemsToRemove);
+        cartRepository.save(cart);
+    }
+
+    @Override
+    @Transactional
+    public void clearCart(Long cartId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+
+        List<CartItem> cartItems = cartItemRepository.findByCartCartId(cartId);
+        cart.getCartItems().clear();
+        cartItemRepository.deleteAll(cartItems);
+        cart.setTotalPrice(0.0);
+        cartRepository.save(cart);
     }
 
     @Override

@@ -19,6 +19,7 @@ import com.ecommerce.springecom.payload.AddProductsToCartRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
+import com.ecommerce.springecom.payload.DeleteProductsFromCartRequest;
 import com.ecommerce.springecom.payload.UpdateCartItemQuantityRequest;
 import com.ecommerce.springecom.service.CartService;
 
@@ -80,4 +81,19 @@ public class CartController {
         return new ResponseEntity<APIResponse>(new APIResponse("Product deleted from cart", true), HttpStatus.OK);
     }
 
+    @DeleteMapping("/carts/{cartId}/products")
+    public ResponseEntity<APIResponse> deleteProductsFromCart(
+            @PathVariable Long cartId,
+            @Valid @RequestBody DeleteProductsFromCartRequest request) {
+        cartService.deleteProductsFromCart(cartId, request.getProductIds());
+        return new ResponseEntity<APIResponse>(
+                new APIResponse("Products deleted from cart", true), HttpStatus.OK);
+    }
+
+    @DeleteMapping("/carts/{cartId}/clear")
+    public ResponseEntity<APIResponse> clearCart(@PathVariable Long cartId) {
+        cartService.clearCart(cartId);
+        return new ResponseEntity<APIResponse>(
+                new APIResponse("Cart cleared successfully", true), HttpStatus.OK);
+    }
 }

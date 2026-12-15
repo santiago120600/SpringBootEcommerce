@@ -21,6 +21,10 @@ public interface CartService {
 
     void deleteProductFromCart(Long cartId, Long productId);
 
+    void deleteProductsFromCart(Long cartId, List<Long> productIds);
+
+    void clearCart(Long cartId);
+
     CartItemsCountDTO getCartProductsCount(Long cartId);
 
 }
