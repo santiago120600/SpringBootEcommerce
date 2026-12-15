@@ -15,11 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.APIResponse;
+import com.ecommerce.springecom.payload.AddProductsToCartRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
 import com.ecommerce.springecom.payload.UpdateCartItemQuantityRequest;
 import com.ecommerce.springecom.service.CartService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -28,11 +31,10 @@ public class CartController {
     @Autowired
     private CartService cartService;
 
-    @PostMapping("/carts/products/{productId}/quantity/{quantity}")
-    public ResponseEntity<CartDTO> addProductToCart(
-            @PathVariable Long productId,
-            @PathVariable Integer quantity) {
-        CartDTO cartDTO = cartService.addProductToCart(productId, quantity);
+    @PostMapping("/carts/products/")
+    public ResponseEntity<CartDTO> addProductsToCart(
+            @Valid @RequestBody AddProductsToCartRequest request) {
+        CartDTO cartDTO = cartService.addProductsToCart(request.getItems());
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.CREATED);
     }
 
@@ -62,7 +64,7 @@ public class CartController {
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 
-    @GetMapping("/carts/{cartId}/items/count")
+    @GetMapping("/carts/{cartId}/products/count")
     public ResponseEntity<CartItemsCountDTO> getCartProductsCount(
             @PathVariable Long cartId) {
         CartItemsCountDTO result = cartService.getCartProductsCount(cartId);

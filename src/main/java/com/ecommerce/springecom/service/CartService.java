@@ -1,12 +1,15 @@
 package com.ecommerce.springecom.service;
 
+import java.util.List;
+
+import com.ecommerce.springecom.payload.AddCartItemRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
 
 public interface CartService {
 
-    CartDTO addProductToCart(Long productId, Integer quantity);
+    CartDTO addProductsToCart(List<AddCartItemRequest> items);
 
     CartResponse getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 

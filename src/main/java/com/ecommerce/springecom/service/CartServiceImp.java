@@ -16,6 +16,7 @@ import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Cart;
 import com.ecommerce.springecom.model.CartItem;
 import com.ecommerce.springecom.model.Product;
+import com.ecommerce.springecom.payload.AddCartItemRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
 import com.ecommerce.springecom.payload.CartResponse;
@@ -45,32 +46,58 @@ public class CartServiceImp implements CartService {
 
     @Override
     @Transactional
-    public CartDTO addProductToCart(Long productId, Integer quantity) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
-        Cart cart = getCart();
-        Optional<CartItem> existingItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
-                cart.getCartId());
-        if (existingItem.isPresent()) {
-            throw new APIException(String.format("Product with productId: %s is already in the cart", productId));
-        }
-        if (product.getQuantity() == 0) {
-            throw new APIException(String.format("Product with %s is not available", product.getProductName()));
-        }
-        if (product.getQuantity() < quantity) {
-            throw new APIException(String.format("Not enought %s in stock. Make an order of less than or equal to %d",
-                    product.getProductName(), product.getQuantity()));
+    public CartDTO addProductsToCart(List<AddCartItemRequest> items) {
+        if (items == null || items.isEmpty()) {
+            throw new APIException("At least one cart item is required");
         }
 
-        CartItem cartItem = new CartItem();
-        cartItem.setProduct(product);
-        cartItem.setCart(cart);
-        cartItem.setQuantity(quantity);
-        cartItem.setDiscount(product.getDiscount());
-        cartItem.setProductPrice(product.getPrice());
-        cart.getCartItems().add(cartItem);
-        cartItemRepository.save(cartItem);
-        updateTotalPriceOnAdd(cart, cartItem);
+        List<Long> requestedProductIds = items.stream()
+                .map(item -> {
+                    if (item == null || item.getProductId() == null
+                            || item.getQuantity() == null || item.getQuantity() <= 0) {
+                        throw new APIException(
+                                "ProductId and a positive quantity are required for every item");
+                    }
+                    return item.getProductId();
+                })
+                .toList();
+        if (requestedProductIds.stream().distinct().count() != requestedProductIds.size()) {
+            throw new APIException("Duplicate productId values are not allowed");
+        }
+
+        Cart cart = getCart();
+        for (AddCartItemRequest item : items) {
+            Long productId = item.getProductId();
+            Integer quantity = item.getQuantity();
+
+            Product product = productRepository.findById(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
+            Optional<CartItem> existingItem = cartItemRepository
+                    .findByProductProductIdAndCartCartId(productId, cart.getCartId());
+            if (existingItem.isPresent()) {
+                throw new APIException(
+                        String.format("Product with productId: %s is already in the cart", productId));
+            }
+            if (product.getQuantity() == 0) {
+                throw new APIException(
+                        String.format("Product with %s is not available", product.getProductName()));
+            }
+            if (product.getQuantity() < quantity) {
+                throw new APIException(String.format(
+                        "Not enought %s in stock. Make an order of less than or equal to %d",
+                        product.getProductName(), product.getQuantity()));
+            }
+
+            CartItem cartItem = new CartItem();
+            cartItem.setProduct(product);
+            cartItem.setCart(cart);
+            cartItem.setQuantity(quantity);
+            cartItem.setDiscount(product.getDiscount());
+            cartItem.setProductPrice(product.getPrice());
+            cart.getCartItems().add(cartItem);
+            cartItemRepository.save(cartItem);
+            updateTotalPriceOnAdd(cart, cartItem);
+        }
         cartRepository.save(cart);
         return mapCartToDTO(cart);
     }
