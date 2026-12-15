@@ -118,8 +118,46 @@ public class CartServiceImp implements CartService {
     }
 
     @Override
-    public CartDTO updateProductQuantity(Long productId, String operation) {
-        return new CartDTO();
+    @Transactional
+    public CartDTO updateProductQuantity(Long productId, Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new APIException("Quantity must be a valid positive number");
+        }
+
+        String email = authUtil.loggedInEmail();
+        Cart cart = cartRepository.findByUserEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "User Email",
+                        email));
+        CartItem cartItem = cartItemRepository.findByProductProductIdAndCartCartId(productId,
+                cart.getCartId())
+                .orElseThrow(() -> new ResourceNotFoundException("CartItem",
+                        String.format("productId: %d and cartId: %d", productId, cart.getCartId())));
+
+        Product product = cartItem.getProduct();
+        if (quantity > product.getQuantity()) {
+            throw new APIException(String.format(
+                    "Not enough %s in stock. Make an order of less than or equal to %d",
+                    product.getProductName(), product.getQuantity()));
+        }
+
+        int previousQuantity = cartItem.getQuantity();
+        updateTotalPriceOnQuantityChange(cart, cartItem, previousQuantity, quantity);
+        cartItem.setQuantity(quantity);
+
+        cartItemRepository.save(cartItem);
+        cartRepository.save(cart);
+
+        return mapCartToDTO(cart);
+    }
+
+    private void updateTotalPriceOnQuantityChange(
+            Cart cart,
+            CartItem cartItem,
+            int previousQuantity,
+            int newQuantity) {
+        int quantityDifference = newQuantity - previousQuantity;
+        double itemTotal = quantityDifference * cartItem.getProduct().getSpecialPrice();
+        cart.setTotalPrice(cart.getTotalPrice() + itemTotal);
     }
 
     @Override

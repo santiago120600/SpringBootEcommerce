@@ -11,7 +11,7 @@ public interface CartService {
 
     CartDTO getUserCart();
 
-    CartDTO updateProductQuantity(Long productId, String operation);
+    CartDTO updateProductQuantity(Long productId, Integer quantity);
 
     void deleteProductFromCart(Long productId);
 
