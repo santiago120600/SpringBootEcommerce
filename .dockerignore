@@ -1,0 +1,9 @@
+.git
+.env
+target
+.vscode
+.github
+.code-review-graph
+*.db
+*.db-shm
+*.db-wal

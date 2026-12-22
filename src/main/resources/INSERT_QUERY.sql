@@ -1,11 +1,11 @@
-INSERT INTO USERS (USERNAME, EMAIL, PASSWORD) VALUES
+INSERT INTO users (username, email, password) VALUES
 ('santiago', 'santiago@gmail.com', '$2a$12$wBrGjX5WQZbDo6ATQ9MVSemoapBUxmdo.SDrbtDloTkWIEXp/vA1G'),
 ('santiago1', 'santiago1@gmail.com', '$2a$12$V3NCU3JfvTy6AruhuMpDCOB2melwIn12A/Jgdwm2wX0053YUegJJu'),
 ('santiago2', 'santiago2@gmail.com', '$2a$12$N2cxMIOjaGZVPrPtRXQzMOM4aNl7sS4QeGf7odf68UdZyoOsQUEw6'),
 ('santiago3', 'santiago3@gmail.com', '$2a$12$b6aJYgbXLEF0qxeXSSRGDeRm9QrRgNx2QN8gLX/BKmH9BNIotKn/i'),
 ('santiago4', 'santiago4@gmail.com', '$2a$12$9nDH38K9PsvJt4o0P.ui2..hXx2zaBzfh/xnVbxd3WBMWIiNGUhmu');
 
-INSERT INTO Categories (category_name) VALUES
+INSERT INTO categories (category_name) VALUES
     ('Mens T-Shirts'),
     ('Smartphones'),
     ('Apparel'),
@@ -59,9 +59,9 @@ INSERT INTO addresses (street, building_name, city, state, country, zip_code) VA
 INSERT INTO user_addresses (user_id, address_id)
 SELECT u.user_id, a.address_id
 FROM users u
-JOIN addresses a ON a.building_name = u.username || ' Residence';
+JOIN addresses a ON a.building_name = CONCAT(u.username, ' Residence');
 
-INSERT INTO PRODUCTS (PRODUCT_NAME, DESCRIPTION, IMAGE, QUANTITY, PRICE, DISCOUNT, SPECIAL_PRICE, CATEGORY_ID, SELLER_ID) VALUES
+INSERT INTO products (product_name, description, image, quantity, price, discount, special_price, category_id, seller_id) VALUES
     ('Classic Cotton T-Shirt', 'Soft cotton crew-neck T-shirt for everyday wear.', 'Classic Cotton T-Shirt.png', 120, 120.00, 30.00, 84.00, 1, 1),
     ('Nova X Smartphone', 'Unlocked smartphone with a 6.5-inch display and 128 GB storage.', 'Nova X Smartphone.png', 35, 500.00, 8, 460.00, 2, 2),
     ('Everyday Cooking', 'A practical cookbook with recipes for home cooks.', 'Everyday Cooking.png', 48, 30.00, 15, 25.50, 7, 3),
