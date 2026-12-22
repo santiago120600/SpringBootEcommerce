@@ -107,26 +107,18 @@ public class AuthController {
         Set<Role> roles = new HashSet<>();
 
         if (strRoles == null) {
-            Role role = roleRepository.findByRoleName(AppRole.ROLE_USER)
-                    .orElseThrow(() -> new RuntimeException("Error: Role is not found"));
-            roles.add(role);
+            roles.add(getOrCreateRole(AppRole.ROLE_USER));
         } else {
             strRoles.forEach(role -> {
                 switch (role) {
                     case "admin":
-                        Role adminRole = roleRepository.findByRoleName(AppRole.ROLE_ADMIN)
-                                .orElseThrow(() -> new RuntimeException("Error: Role is not found"));
-                        roles.add(adminRole);
+                        roles.add(getOrCreateRole(AppRole.ROLE_ADMIN));
                         break;
                     case "seller":
-                        Role sellerRole = roleRepository.findByRoleName(AppRole.ROLE_SELLER)
-                                .orElseThrow(() -> new RuntimeException("Error: Role is not found"));
-                        roles.add(sellerRole);
+                        roles.add(getOrCreateRole(AppRole.ROLE_SELLER));
                         break;
                     default:
-                        Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
-                                .orElseThrow(() -> new RuntimeException("Error: Role is not found"));
-                        roles.add(userRole);
+                        roles.add(getOrCreateRole(AppRole.ROLE_USER));
                         break;
                 }
             });
@@ -134,6 +126,11 @@ public class AuthController {
         user.setRoles(roles);
         userRepository.save(user);
         return new ResponseEntity<>(new MessageResponse("User registered Successfully"), HttpStatus.OK);
+    }
+
+    private Role getOrCreateRole(AppRole appRole) {
+        return roleRepository.findByRoleName(appRole)
+                .orElseGet(() -> roleRepository.save(new Role(appRole)));
     }
 
     @GetMapping("/username")
