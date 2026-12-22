@@ -20,6 +20,7 @@ import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.payload.ProductResponse;
 import com.ecommerce.springecom.repository.CategoryRepository;
 import com.ecommerce.springecom.repository.ProductRepository;
+import com.ecommerce.springecom.util.AuthUtil;
 import com.ecommerce.springecom.util.PaginationValidator;
 import com.ecommerce.springecom.util.SortUtils;
 
@@ -36,6 +37,8 @@ public class ProductServiceImp implements ProductService {
     private FileService fileService;
 
     private ModelMapper modelMapper;
+
+    private AuthUtil authUtil;
 
     @Override
     public ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
@@ -193,8 +196,29 @@ public class ProductServiceImp implements ProductService {
 
     @Override
     public ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getProductsBySeller'");
+        // Retrieves products by seller
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
+
+        Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+
+        Page<Product> productPage = productRepository.findByUser(authUtil.loggedInUser(), pageDetails);
+
+        List<ProductDTO> products = productPage.getContent().stream()
+                .map(product -> modelMapper.map(product, ProductDTO.class))
+                .toList();
+
+        if (products.isEmpty()) {
+            throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
+        }
+        ProductResponse productResponse = new ProductResponse();
+        productResponse.setContent(products);
+        productResponse.setLastPage(productPage.isLast());
+        productResponse.setPageNumber(productPage.getNumber());
+        productResponse.setPageSize(productPage.getSize());
+        productResponse.setTotalElements(productPage.getTotalElements());
+        productResponse.setTotalPages(productPage.getTotalPages());
+        return productResponse;
     }
 
     private double calculateSpecialPrice(double price, double discount) {
