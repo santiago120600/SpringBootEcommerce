@@ -24,15 +24,25 @@ import com.ecommerce.springecom.payload.UpdateCartItemQuantityRequest;
 import com.ecommerce.springecom.service.CartService;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api")
+@Tag(name = "Cart", description = "Endpoints for managing shopping carts")
 public class CartController {
 
     @Autowired
     private CartService cartService;
 
     @PostMapping("/carts/products/")
+    @Operation(summary = "Add products to cart", description = "Adds one or more products to the authenticated user's cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Products added to cart successfully")
+    })
     public ResponseEntity<CartDTO> addProductsToCart(
             @Valid @RequestBody AddProductsToCartRequest request) {
         CartDTO cartDTO = cartService.addProductsToCart(request.getItems());
@@ -40,50 +50,74 @@ public class CartController {
     }
 
     @GetMapping("/carts")
+    @Operation(summary = "Get all carts", description = "Returns a paginated and sorted list of all carts")
+    @ApiResponses({
+            @ApiResponse(responseCode = "302", description = "Carts retrieved successfully")
+    })
     public ResponseEntity<CartResponse> getCarts(
-            @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
-            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
-            @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_CARTS_BY, required = false) String sortBy,
-        @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder
+            @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
+            @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
+            @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_CARTS_BY, required = false) String sortBy,
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder
     ) {
         CartResponse cartDTOs = cartService.getAllCarts(pageNumber, pageSize, sortBy, sortOrder);
         return new ResponseEntity<CartResponse>(cartDTOs, HttpStatus.FOUND);
     }
 
     @GetMapping("/carts/users/cart")
+    @Operation(summary = "Get user cart", description = "Returns the authenticated user's cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User cart retrieved successfully")
+    })
     public ResponseEntity<CartDTO> getUserCart() {
         CartDTO cartDTO = cartService.getUserCart();
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 
     @PatchMapping("/carts/{cartId}/products/{productId}")
+    @Operation(summary = "Update product quantity", description = "Updates the quantity of a product in a cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Product quantity updated successfully")
+    })
     public ResponseEntity<CartDTO> updateProductQuantity(
-            @PathVariable Long productId,
-            @PathVariable Long cartId,
+            @Parameter(description = "Product ID") @PathVariable Long productId,
+            @Parameter(description = "Cart ID") @PathVariable Long cartId,
             @RequestBody UpdateCartItemQuantityRequest request) {
         CartDTO cartDTO = cartService.updateProductQuantity(productId, cartId, request.getQuantity());
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 
     @GetMapping("/carts/{cartId}/products/count")
+    @Operation(summary = "Get cart products count", description = "Returns the number of products in a cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Product count retrieved successfully")
+    })
     public ResponseEntity<CartItemsCountDTO> getCartProductsCount(
-            @PathVariable Long cartId) {
+            @Parameter(description = "Cart ID") @PathVariable Long cartId) {
         CartItemsCountDTO result = cartService.getCartProductsCount(cartId);
         return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/carts/{cartId}/product/{productId}")
+    @Operation(summary = "Delete product from cart", description = "Removes a single product from a cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Product removed from cart successfully")
+    })
     public ResponseEntity<APIResponse> deleteProductFromCart(
-        @PathVariable Long cartId,
-        @PathVariable Long productId
+        @Parameter(description = "Cart ID") @PathVariable Long cartId,
+        @Parameter(description = "Product ID") @PathVariable Long productId
     ) {
         cartService.deleteProductFromCart(cartId, productId);
         return new ResponseEntity<APIResponse>(new APIResponse("Product deleted from cart", true), HttpStatus.OK);
     }
 
     @DeleteMapping("/carts/{cartId}/products")
+    @Operation(summary = "Delete products from cart", description = "Removes multiple products from a cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Products removed from cart successfully")
+    })
     public ResponseEntity<APIResponse> deleteProductsFromCart(
-            @PathVariable Long cartId,
+            @Parameter(description = "Cart ID") @PathVariable Long cartId,
             @Valid @RequestBody DeleteProductsFromCartRequest request) {
         cartService.deleteProductsFromCart(cartId, request.getProductIds());
         return new ResponseEntity<APIResponse>(
@@ -91,7 +125,11 @@ public class CartController {
     }
 
     @DeleteMapping("/carts/{cartId}/clear")
-    public ResponseEntity<APIResponse> clearCart(@PathVariable Long cartId) {
+    @Operation(summary = "Clear cart", description = "Removes all products from a cart")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Cart cleared successfully")
+    })
+    public ResponseEntity<APIResponse> clearCart(@Parameter(description = "Cart ID") @PathVariable Long cartId) {
         cartService.clearCart(cartId);
         return new ResponseEntity<APIResponse>(
                 new APIResponse("Cart cleared successfully", true), HttpStatus.OK);
