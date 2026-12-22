@@ -54,12 +54,17 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     }
 
     private String parseJwt(HttpServletRequest request) {
-        String jwt = jwtUtils.getJwtFromCookies(request);
-        if (jwt != null) {
-            logger.debug("JWT Token found: {}", jwt);
-        } else {
-            logger.warn("No JWT Token found in request");
+        String jwtFromCookie = jwtUtils.getJwtFromCookies(request);
+        if (jwtFromCookie != null) {
+            logger.debug("JWT Token found: {}", jwtFromCookie);
+            return jwtFromCookie;
         }
-        return jwt;
+        String jwtFromHeader = jwtUtils.getJwtFromHeader(request);
+        if (jwtFromHeader != null) {
+            logger.debug("JWT Token found: {}", jwtFromHeader);
+            return jwtFromHeader;
+        }
+        logger.warn("No JWT Token found in request");
+        return null;
     }
 }
