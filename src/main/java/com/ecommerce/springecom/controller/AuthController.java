@@ -37,10 +37,15 @@ import com.ecommerce.springecom.security.response.UserInfoResponse;
 import com.ecommerce.springecom.security.services.UserDetailsImpl;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/auth/")
+@Tag(name = "Authentication", description = "Endpoints for user authentication and registration")
 @Slf4j
 public class AuthController {
 
@@ -60,6 +65,11 @@ public class AuthController {
     RoleRepository roleRepository;
 
     @PostMapping("/signin")
+    @Operation(summary = "Sign in user", description = "Authenticates a user and sets a JWT cookie")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User authenticated successfully"),
+            @ApiResponse(responseCode = "404", description = "Bad credentials")
+    })
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
         Authentication authentication;
         try {
@@ -91,6 +101,11 @@ public class AuthController {
     }
 
     @PostMapping("signup")
+    @Operation(summary = "Register user", description = "Creates a new user account")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User registered successfully"),
+            @ApiResponse(responseCode = "400", description = "Username or email already taken")
+    })
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest) {
         if (userRepository.existsByUsername(signupRequest.getUsername())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken"));
@@ -134,6 +149,10 @@ public class AuthController {
     }
 
     @GetMapping("/username")
+    @Operation(summary = "Get current username", description = "Returns the username of the authenticated user")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Username retrieved successfully")
+    })
     public String getCurrentUsername(Authentication authentication) {
         if (authentication != null) {
             return authentication.getName();
@@ -143,6 +162,10 @@ public class AuthController {
     }
 
     @GetMapping("/user")
+    @Operation(summary = "Get user details", description = "Returns the authenticated user's details and roles")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User details retrieved successfully")
+    })
     public ResponseEntity<?> getUserDetails(Authentication authentication) {
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
         List<String> roles = userDetails.getAuthorities().stream()
@@ -155,6 +178,10 @@ public class AuthController {
     }
 
     @PostMapping("/signout")
+    @Operation(summary = "Sign out user", description = "Clears the JWT cookie and signs the user out")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User signed out successfully")
+    })
     public ResponseEntity<?> signoutUser(@RequestBody String entity) {
         ResponseCookie cookie = jwtUtils.getCleanJwtCookie();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(new MessageResponse("You've been signed out"));

@@ -41,7 +41,6 @@ public class JwtUtils {
     @Value("${spring.app.jwt.secret}")
     private String jwtSecret;
 
-    @Deprecated
     public String getJwtFromHeader(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
         logger.debug("Authorization Header: {}", bearerToken);
