@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.springecom.config.AppConstants;
+import com.ecommerce.springecom.payload.APIResponse;
 import com.ecommerce.springecom.payload.CategoryDTO;
 import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.CategoryService;
@@ -84,8 +85,9 @@ public class CategoryController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Category deleted successfully")
     })
-    public ResponseEntity<CategoryDTO> deleteCategory(@Parameter(description = "Category ID") @PathVariable Long id) {
-        return new ResponseEntity<>(categoryService.deleteCategory(id), HttpStatus.OK);
+    public ResponseEntity<APIResponse> deleteCategory(@Parameter(description = "Category ID") @PathVariable Long id) {
+        categoryService.deleteCategory(id);
+        return new ResponseEntity<>(new APIResponse("Category deleted successfully", true), HttpStatus.OK);
     }
 
 }

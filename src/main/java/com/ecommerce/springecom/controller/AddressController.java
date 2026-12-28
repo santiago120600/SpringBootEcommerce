@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.springecom.config.AppConstants;
+import com.ecommerce.springecom.payload.APIResponse;
 import com.ecommerce.springecom.payload.AddressDTO;
 import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.AddressService;
@@ -108,8 +109,9 @@ public class AddressController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Address deleted successfully")
     })
-    public ResponseEntity<AddressDTO> deleteAddress(
+    public ResponseEntity<APIResponse> deleteAddress(
             @Parameter(description = "Address ID") @PathVariable Long addressId) {
-        return new ResponseEntity<>(addressService.deleteAddress(addressId), HttpStatus.OK);
+        addressService.deleteAddress(addressId);
+        return new ResponseEntity<>(new APIResponse("Address deleted successfully", true), HttpStatus.OK);
     }
 }

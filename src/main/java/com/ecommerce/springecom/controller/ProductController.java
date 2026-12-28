@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.springecom.config.AppConstants;
+import com.ecommerce.springecom.payload.APIResponse;
 import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.ProductService;
@@ -132,8 +133,9 @@ public class ProductController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Product deleted successfully")
     })
-    public ResponseEntity<ProductDTO> deleteProduct(@Parameter(description = "Product ID") @PathVariable Long productId) {
-        return new ResponseEntity<>(productService.deleteProduct(productId), HttpStatus.OK);
+    public ResponseEntity<APIResponse> deleteProduct(@Parameter(description = "Product ID") @PathVariable Long productId) {
+        productService.deleteProduct(productId);
+        return new ResponseEntity<>(new APIResponse("Product deleted successfully", true), HttpStatus.OK);
     }
 
     @GetMapping("/seller/products")
