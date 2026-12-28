@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.ProductDTO;
-import com.ecommerce.springecom.payload.ProductResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -39,7 +39,7 @@ public class ProductController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Products retrieved successfully")
     })
-    public ResponseEntity<ProductResponse> getAllProducts(
+    public ResponseEntity<ResponseWrapper<ProductDTO>> getAllProducts(
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,
@@ -53,7 +53,7 @@ public class ProductController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Products retrieved successfully")
     })
-    public ResponseEntity<ProductResponse> getProducstByCategory(
+    public ResponseEntity<ResponseWrapper<ProductDTO>> getProducstByCategory(
             @Parameter(description = "Category ID") @PathVariable Long categoryId,
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
@@ -69,7 +69,7 @@ public class ProductController {
     @ApiResponses({
             @ApiResponse(responseCode = "302", description = "Products found")
     })
-    public ResponseEntity<ProductResponse> getProducstByKeyword(
+    public ResponseEntity<ResponseWrapper<ProductDTO>> getProducstByKeyword(
             @Parameter(description = "Search keyword") @PathVariable String keyword,
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
@@ -132,7 +132,7 @@ public class ProductController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Seller products retrieved successfully")
     })
-    public ResponseEntity<ProductResponse> getProductsBySeller(
+    public ResponseEntity<ResponseWrapper<ProductDTO>> getProductsBySeller(
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,

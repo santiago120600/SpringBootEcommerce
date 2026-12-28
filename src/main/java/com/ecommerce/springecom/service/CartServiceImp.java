@@ -22,7 +22,7 @@ import com.ecommerce.springecom.model.Product;
 import com.ecommerce.springecom.payload.AddCartItemRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
-import com.ecommerce.springecom.payload.CartResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.repository.CartItemRepository;
 import com.ecommerce.springecom.repository.CartRepository;
@@ -132,14 +132,14 @@ public class CartServiceImp implements CartService {
 
         List<CartDTO> cartDTOs = carts.stream()
                 .map(this::mapCartToDTO).toList();
-        CartResponse CartResponse = new CartResponse();
-        CartResponse.setContent(cartDTOs);
-        CartResponse.setLastPage(cartPage.isLast());
-        CartResponse.setPageNumber(cartPage.getNumber());
-        CartResponse.setPageSize(cartPage.getSize());
-        CartResponse.setTotalElements(cartPage.getTotalElements());
-        CartResponse.setTotalPages(cartPage.getTotalPages());
-        return CartResponse;
+        ResponseWrapper<CartDTO> cartResponse = new ResponseWrapper<>();
+        cartResponse.setContent(cartDTOs);
+        cartResponse.setLastPage(cartPage.isLast());
+        cartResponse.setPageNumber(cartPage.getNumber());
+        cartResponse.setPageSize(cartPage.getSize());
+        cartResponse.setTotalElements(cartPage.getTotalElements());
+        cartResponse.setTotalPages(cartPage.getTotalPages());
+        return cartResponse;
     }
 
     @Override

@@ -17,7 +17,7 @@ import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Address;
 import com.ecommerce.springecom.model.User;
 import com.ecommerce.springecom.payload.AddressDTO;
-import com.ecommerce.springecom.payload.AddressResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.repository.AddressRepository;
 import com.ecommerce.springecom.repository.UserRepository;
 import com.ecommerce.springecom.util.AuthUtil;
@@ -57,7 +57,7 @@ public class AddressServiceImp implements AddressService {
 
     @Override
     @Transactional(readOnly = true)
-    public AddressResponse getAllAddresses(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+    public ResponseWrapper<AddressDTO> getAllAddresses(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
             String street, String buildingName, String city, String state, String country, String zipCode) {
         Specification<Address> spec = buildAddressSpecification(street, buildingName, city, state, country, zipCode);
         return getPaginatedAddresses(spec, pageNumber, pageSize, sortBy, sortOrder);
@@ -73,7 +73,7 @@ public class AddressServiceImp implements AddressService {
 
     @Override
     @Transactional(readOnly = true)
-    public AddressResponse getAddressesByUser(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+    public ResponseWrapper<AddressDTO> getAddressesByUser(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
             String street, String buildingName, String city, String state, String country, String zipCode) {
         Long userId = authUtil.loggedInUserId();
         Specification<Address> spec = buildAddressSpecification(street, buildingName, city, state, country, zipCode)
@@ -137,7 +137,7 @@ public class AddressServiceImp implements AddressService {
         }
     }
 
-    private AddressResponse getPaginatedAddresses(Specification<Address> spec, Integer pageNumber, Integer pageSize,
+    private ResponseWrapper<AddressDTO> getPaginatedAddresses(Specification<Address> spec, Integer pageNumber, Integer pageSize,
             String sortBy, String sortOrder) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Address.class, sortBy, sortOrder);
@@ -151,7 +151,7 @@ public class AddressServiceImp implements AddressService {
         List<AddressDTO> addressDTOs = addresses.stream()
                 .map(address -> modelMapper.map(address, AddressDTO.class))
                 .toList();
-        AddressResponse response = new AddressResponse();
+        ResponseWrapper<AddressDTO> response = new ResponseWrapper<>();
         response.setContent(addressDTOs);
         response.setLastPage(addressPage.isLast());
         response.setPageNumber(addressPage.getNumber());

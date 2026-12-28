@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.AddressDTO;
-import com.ecommerce.springecom.payload.AddressResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.AddressService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,7 +47,7 @@ public class AddressController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Addresses retrieved successfully")
     })
-    public ResponseEntity<AddressResponse> getAllAddresses(
+    public ResponseEntity<ResponseWrapper<AddressDTO>> getAllAddresses(
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_ADDRESSES_BY, required = false) String sortBy,
@@ -77,7 +77,7 @@ public class AddressController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User addresses retrieved successfully")
     })
-    public ResponseEntity<AddressResponse> getAddressbyUser(
+    public ResponseEntity<ResponseWrapper<AddressDTO>> getAddressbyUser(
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_ADDRESSES_BY, required = false) String sortBy,

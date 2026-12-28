@@ -5,13 +5,13 @@ import java.util.List;
 import com.ecommerce.springecom.payload.AddCartItemRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
-import com.ecommerce.springecom.payload.CartResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 
 public interface CartService {
 
     CartDTO addProductsToCart(List<AddCartItemRequest> items);
 
-    CartResponse getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<CartDTO> getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
     CartDTO getUserCart();
 

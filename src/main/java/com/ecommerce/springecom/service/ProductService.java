@@ -3,11 +3,11 @@ package com.ecommerce.springecom.service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ecommerce.springecom.payload.ProductDTO;
-import com.ecommerce.springecom.payload.ProductResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 
 public interface ProductService {
 
-    ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<ProductDTO> getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
     ProductDTO getProductById(Long id);
 
@@ -17,13 +17,13 @@ public interface ProductService {
 
     ProductDTO deleteProduct(Long id);
 
-    ProductResponse getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
+    ResponseWrapper<ProductDTO> getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder);
 
-    ProductResponse getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
+    ResponseWrapper<ProductDTO> getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder);
 
     ProductDTO updateProductImage(Long productId, MultipartFile image);
 
-    ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<ProductDTO> getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 }

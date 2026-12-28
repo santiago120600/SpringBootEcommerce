@@ -17,7 +17,7 @@ import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.model.Product;
 import com.ecommerce.springecom.payload.ProductDTO;
-import com.ecommerce.springecom.payload.ProductResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.repository.CategoryRepository;
 import com.ecommerce.springecom.repository.ProductRepository;
 import com.ecommerce.springecom.util.AuthUtil;
@@ -41,7 +41,7 @@ public class ProductServiceImp implements ProductService {
     private AuthUtil authUtil;
 
     @Override
-    public ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+    public ResponseWrapper<ProductDTO> getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
 
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
@@ -58,7 +58,7 @@ public class ProductServiceImp implements ProductService {
             throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
         }
 
-        ProductResponse productResponse = new ProductResponse();
+        ResponseWrapper<ProductDTO> productResponse = new ResponseWrapper<>();
         productResponse.setContent(products);
         productResponse.setLastPage(productPage.isLast());
         productResponse.setPageNumber(productPage.getNumber());
@@ -120,7 +120,7 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public ProductResponse getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
+    public ResponseWrapper<ProductDTO> getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
@@ -140,7 +140,7 @@ public class ProductServiceImp implements ProductService {
             throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
         }
 
-        ProductResponse productResponse = new ProductResponse();
+        ResponseWrapper<ProductDTO> productResponse = new ResponseWrapper<>();
         productResponse.setContent(products);
         productResponse.setLastPage(productPage.isLast());
         productResponse.setPageNumber(productPage.getNumber());
@@ -151,7 +151,7 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public ProductResponse getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
+    public ResponseWrapper<ProductDTO> getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
             String sortOrder) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
@@ -167,7 +167,7 @@ public class ProductServiceImp implements ProductService {
         if (products.isEmpty()) {
             throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
         }
-        ProductResponse productResponse = new ProductResponse();
+        ResponseWrapper<ProductDTO> productResponse = new ResponseWrapper<>();
         productResponse.setContent(products);
         productResponse.setLastPage(productPage.isLast());
         productResponse.setPageNumber(productPage.getNumber());
@@ -195,7 +195,7 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public ProductResponse getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+    public ResponseWrapper<ProductDTO> getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
         // Retrieves products by seller
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Product.class, sortBy, sortOrder);
@@ -211,7 +211,7 @@ public class ProductServiceImp implements ProductService {
         if (products.isEmpty()) {
             throw new ResourceNotFoundException("Products", "pageNumber", pageNumber.longValue());
         }
-        ProductResponse productResponse = new ProductResponse();
+        ResponseWrapper<ProductDTO> productResponse = new ResponseWrapper<>();
         productResponse.setContent(products);
         productResponse.setLastPage(productPage.isLast());
         productResponse.setPageNumber(productPage.getNumber());

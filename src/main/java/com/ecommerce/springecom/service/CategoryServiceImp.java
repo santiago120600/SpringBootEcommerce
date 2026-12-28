@@ -13,7 +13,7 @@ import com.ecommerce.springecom.exceptions.APIException;
 import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Category;
 import com.ecommerce.springecom.payload.CategoryDTO;
-import com.ecommerce.springecom.payload.CategoryResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.repository.CategoryRepository;
 import com.ecommerce.springecom.util.PaginationValidator;
 import com.ecommerce.springecom.util.SortUtils;
@@ -29,7 +29,7 @@ public class CategoryServiceImp implements CategoryService {
     private ModelMapper modelMapper;
 
     @Override
-    public CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+    public ResponseWrapper<CategoryDTO> getAllCategories(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
 
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Category.class, sortBy, sortOrder);
@@ -43,7 +43,7 @@ public class CategoryServiceImp implements CategoryService {
 
         List<CategoryDTO> categoryDTOs = categories.stream()
                 .map(category -> modelMapper.map(category, CategoryDTO.class)).toList();
-        CategoryResponse categoryResponse = new CategoryResponse();
+        ResponseWrapper<CategoryDTO> categoryResponse = new ResponseWrapper<>();
         categoryResponse.setContent(categoryDTOs);
         categoryResponse.setLastPage(categoryPage.isLast());
         categoryResponse.setPageNumber(categoryPage.getNumber());

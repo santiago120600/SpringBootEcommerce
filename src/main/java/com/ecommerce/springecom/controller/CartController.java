@@ -18,7 +18,7 @@ import com.ecommerce.springecom.payload.APIResponse;
 import com.ecommerce.springecom.payload.AddProductsToCartRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
-import com.ecommerce.springecom.payload.CartResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.payload.DeleteProductsFromCartRequest;
 import com.ecommerce.springecom.payload.UpdateCartItemQuantityRequest;
 import com.ecommerce.springecom.service.CartService;
@@ -54,14 +54,14 @@ public class CartController {
     @ApiResponses({
             @ApiResponse(responseCode = "302", description = "Carts retrieved successfully")
     })
-    public ResponseEntity<CartResponse> getCarts(
+    public ResponseEntity<ResponseWrapper<CartDTO>> getCarts(
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_CARTS_BY, required = false) String sortBy,
             @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder
     ) {
-        CartResponse cartDTOs = cartService.getAllCarts(pageNumber, pageSize, sortBy, sortOrder);
-        return new ResponseEntity<CartResponse>(cartDTOs, HttpStatus.FOUND);
+        ResponseWrapper<CartDTO> cartDTOs = cartService.getAllCarts(pageNumber, pageSize, sortBy, sortOrder);
+        return new ResponseEntity<ResponseWrapper<CartDTO>>(cartDTOs, HttpStatus.FOUND);
     }
 
     @GetMapping("/carts/users/cart")

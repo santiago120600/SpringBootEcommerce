@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.CategoryDTO;
-import com.ecommerce.springecom.payload.CategoryResponse;
+import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.service.CategoryService;
 
 import jakarta.validation.Valid;
@@ -40,7 +40,7 @@ public class CategoryController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Categories retrieved successfully")
     })
-    public ResponseEntity<CategoryResponse> getAllCategories(
+    public ResponseEntity<ResponseWrapper<CategoryDTO>> getAllCategories(
         @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
         @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
         @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_CATEGORIES_BY, required = false) String sortBy,
