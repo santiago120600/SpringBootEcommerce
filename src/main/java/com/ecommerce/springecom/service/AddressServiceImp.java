@@ -1,8 +1,15 @@
 package com.ecommerce.springecom.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,10 +17,16 @@ import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Address;
 import com.ecommerce.springecom.model.User;
 import com.ecommerce.springecom.payload.AddressDTO;
+import com.ecommerce.springecom.payload.AddressResponse;
 import com.ecommerce.springecom.repository.AddressRepository;
 import com.ecommerce.springecom.repository.UserRepository;
 import com.ecommerce.springecom.util.AuthUtil;
+import com.ecommerce.springecom.util.PaginationValidator;
+import com.ecommerce.springecom.util.SortUtils;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -44,10 +57,10 @@ public class AddressServiceImp implements AddressService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AddressDTO> getAllAddresses() {
-        return addressRepository.findAll().stream()
-                .map(address -> modelMapper.map(address, AddressDTO.class))
-                .toList();
+    public AddressResponse getAllAddresses(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String street, String buildingName, String city, String state, String country, String zipCode) {
+        Specification<Address> spec = buildAddressSpecification(street, buildingName, city, state, country, zipCode);
+        return getPaginatedAddresses(spec, pageNumber, pageSize, sortBy, sortOrder);
     }
 
     @Override
@@ -60,10 +73,16 @@ public class AddressServiceImp implements AddressService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AddressDTO> getAddressesByUser() {
-        return authUtil.loggedInUser().getAddresses().stream()
-                .map(address -> modelMapper.map(address, AddressDTO.class))
-                .toList();
+    public AddressResponse getAddressesByUser(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String street, String buildingName, String city, String state, String country, String zipCode) {
+        Long userId = authUtil.loggedInUserId();
+        Specification<Address> spec = buildAddressSpecification(street, buildingName, city, state, country, zipCode)
+                .and((root, query, cb) -> {
+                    query.distinct(true);
+                    Join<Address, User> users = root.join("users");
+                    return cb.equal(users.get("userId"), userId);
+                });
+        return getPaginatedAddresses(spec, pageNumber, pageSize, sortBy, sortOrder);
     }
 
     @Override
@@ -94,5 +113,51 @@ public class AddressServiceImp implements AddressService {
 
         addressRepository.delete(address);
         return modelMapper.map(address, AddressDTO.class);
+    }
+
+    private Specification<Address> buildAddressSpecification(String street, String buildingName, String city,
+            String state, String country, String zipCode) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            addLikeFilter(predicates, root, cb, "street", street);
+            addLikeFilter(predicates, root, cb, "buildingName", buildingName);
+            addLikeFilter(predicates, root, cb, "city", city);
+            addLikeFilter(predicates, root, cb, "state", state);
+            addLikeFilter(predicates, root, cb, "country", country);
+            addLikeFilter(predicates, root, cb, "zipCode", zipCode);
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    private void addLikeFilter(List<Predicate> predicates, Root<Address> root,
+            jakarta.persistence.criteria.CriteriaBuilder cb, String field, String value) {
+        if (value != null && !value.isBlank()) {
+            predicates.add(cb.like(cb.lower(root.<String>get(field)),
+                    "%" + value.toLowerCase(Locale.ROOT) + "%"));
+        }
+    }
+
+    private AddressResponse getPaginatedAddresses(Specification<Address> spec, Integer pageNumber, Integer pageSize,
+            String sortBy, String sortOrder) {
+        PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
+        Sort sortByAndOrder = SortUtils.getSortByAndOrder(Address.class, sortBy, sortOrder);
+        Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+        Page<Address> addressPage = addressRepository.findAll(spec, pageDetails);
+        List<Address> addresses = addressPage.getContent();
+        if (addresses.isEmpty()) {
+            throw new ResourceNotFoundException("Addresses", "pageNumber", pageNumber.longValue());
+        }
+
+        List<AddressDTO> addressDTOs = addresses.stream()
+                .map(address -> modelMapper.map(address, AddressDTO.class))
+                .toList();
+        AddressResponse response = new AddressResponse();
+        response.setContent(addressDTOs);
+        response.setLastPage(addressPage.isLast());
+        response.setPageNumber(addressPage.getNumber());
+        response.setPageSize(addressPage.getSize());
+        response.setTotalElements(addressPage.getTotalElements());
+        response.setTotalPages(addressPage.getTotalPages());
+        return response;
     }
 }

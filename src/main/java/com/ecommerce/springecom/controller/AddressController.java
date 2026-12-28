@@ -1,7 +1,5 @@
 package com.ecommerce.springecom.controller;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,9 +9,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ecommerce.springecom.config.AppConstants;
 import com.ecommerce.springecom.payload.AddressDTO;
+import com.ecommerce.springecom.payload.AddressResponse;
 import com.ecommerce.springecom.service.AddressService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,12 +43,23 @@ public class AddressController {
     }
 
     @GetMapping("/addresses")
-    @Operation(summary = "Get all addresses", description = "Returns a list of all addresses")
+    @Operation(summary = "Get all addresses", description = "Returns a paginated, sorted and filtered list of all addresses")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Addresses retrieved successfully")
     })
-    public ResponseEntity<List<AddressDTO>> getAllAddresses() {
-        return new ResponseEntity<>(addressService.getAllAddresses(), HttpStatus.OK);
+    public ResponseEntity<AddressResponse> getAllAddresses(
+            @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
+            @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
+            @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_ADDRESSES_BY, required = false) String sortBy,
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive street filter") @RequestParam(required = false) String street,
+            @Parameter(description = "Partial, case-insensitive building name filter") @RequestParam(required = false) String buildingName,
+            @Parameter(description = "Partial, case-insensitive city filter") @RequestParam(required = false) String city,
+            @Parameter(description = "Partial, case-insensitive state filter") @RequestParam(required = false) String state,
+            @Parameter(description = "Partial, case-insensitive country filter") @RequestParam(required = false) String country,
+            @Parameter(description = "Partial, case-insensitive zip code filter") @RequestParam(required = false) String zipCode) {
+        return new ResponseEntity<>(addressService.getAllAddresses(pageNumber, pageSize, sortBy, sortOrder,
+                street, buildingName, city, state, country, zipCode), HttpStatus.OK);
     }
 
     @GetMapping("/addresses/{addressId}")
@@ -61,12 +73,23 @@ public class AddressController {
     }
 
     @GetMapping("/users/addresses")
-    @Operation(summary = "Get user addresses", description = "Returns addresses for the authenticated user")
+    @Operation(summary = "Get user addresses", description = "Returns a paginated, sorted and filtered list of addresses for the authenticated user")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User addresses retrieved successfully")
     })
-    public ResponseEntity<List<AddressDTO>> getAddressbyUser() {
-        return new ResponseEntity<>(addressService.getAddressesByUser(), HttpStatus.OK);
+    public ResponseEntity<AddressResponse> getAddressbyUser(
+            @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
+            @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
+            @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_ADDRESSES_BY, required = false) String sortBy,
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive street filter") @RequestParam(required = false) String street,
+            @Parameter(description = "Partial, case-insensitive building name filter") @RequestParam(required = false) String buildingName,
+            @Parameter(description = "Partial, case-insensitive city filter") @RequestParam(required = false) String city,
+            @Parameter(description = "Partial, case-insensitive state filter") @RequestParam(required = false) String state,
+            @Parameter(description = "Partial, case-insensitive country filter") @RequestParam(required = false) String country,
+            @Parameter(description = "Partial, case-insensitive zip code filter") @RequestParam(required = false) String zipCode) {
+        return new ResponseEntity<>(addressService.getAddressesByUser(pageNumber, pageSize, sortBy, sortOrder,
+                street, buildingName, city, state, country, zipCode), HttpStatus.OK);
     }
 
     @PutMapping("/addresses/{addressId}")
