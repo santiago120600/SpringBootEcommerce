@@ -1,20 +1,27 @@
 package com.ecommerce.springecom.exceptions;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.ecommerce.springecom.payload.APIResponse;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -67,6 +74,44 @@ public class GlobalExceptionHandler {
     public ResponseEntity<APIResponse> handleAPIException(APIException e){
         APIResponse apiResponse = new APIResponse(e.getMessage(), false);
         return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<APIResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+        Throwable cause = e.getCause();
+        while (cause != null && !(cause instanceof InvalidFormatException)) {
+            cause = cause.getCause();
+        }
+
+        String message = "Invalid request body";
+        if (cause instanceof InvalidFormatException invalidFormat) {
+            String field = extractFieldName(invalidFormat.getPath());
+            Class<?> targetType = invalidFormat.getTargetType();
+            if (targetType != null && targetType.isEnum()) {
+                String allowedValues = Arrays.stream(targetType.getEnumConstants())
+                        .map(Object::toString)
+                        .collect(Collectors.joining(", "));
+                message = String.format("Invalid value '%s' provided for %s. Allowed values: %s",
+                        invalidFormat.getValue(), field, allowedValues);
+            } else {
+                message = String.format("Invalid value '%s' provided for %s",
+                        invalidFormat.getValue(), field != null ? field : "request");
+            }
+        }
+        return new ResponseEntity<>(new APIResponse(message, false), HttpStatus.BAD_REQUEST);
+    }
+
+    private String extractFieldName(List<JacksonException.Reference> path) {
+        if (path == null) {
+            return null;
+        }
+        for (int i = path.size() - 1; i >= 0; i--) {
+            String propertyName = path.get(i).getPropertyName();
+            if (propertyName != null && !propertyName.isBlank()) {
+                return propertyName;
+            }
+        }
+        return null;
     }
 
 }
