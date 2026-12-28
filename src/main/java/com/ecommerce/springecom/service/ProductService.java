@@ -7,7 +7,8 @@ import com.ecommerce.springecom.payload.ResponseWrapper;
 
 public interface ProductService {
 
-    ResponseWrapper<ProductDTO> getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<ProductDTO> getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String productName, String description);
 
     ProductDTO getProductById(Long id);
 
@@ -18,12 +19,13 @@ public interface ProductService {
     ProductDTO deleteProduct(Long id);
 
     ResponseWrapper<ProductDTO> getProductsByCategory(Long categoryId, Integer pageNumber, Integer pageSize, String sortBy,
-            String sortOrder);
+            String sortOrder, String productName, String description);
 
     ResponseWrapper<ProductDTO> getProductsByKeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy,
-            String sortOrder);
+            String sortOrder, String productName, String description);
 
     ProductDTO updateProductImage(Long productId, MultipartFile image);
 
-    ResponseWrapper<ProductDTO> getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<ProductDTO> getProductsBySeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String productName, String description);
 }

@@ -2,7 +2,6 @@ package com.ecommerce.springecom.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -21,12 +20,12 @@ import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.repository.AddressRepository;
 import com.ecommerce.springecom.repository.UserRepository;
 import com.ecommerce.springecom.util.AuthUtil;
+import com.ecommerce.springecom.util.FilterUtils;
 import com.ecommerce.springecom.util.PaginationValidator;
 import com.ecommerce.springecom.util.SortUtils;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -119,22 +118,14 @@ public class AddressServiceImp implements AddressService {
             String state, String country, String zipCode) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            addLikeFilter(predicates, root, cb, "street", street);
-            addLikeFilter(predicates, root, cb, "buildingName", buildingName);
-            addLikeFilter(predicates, root, cb, "city", city);
-            addLikeFilter(predicates, root, cb, "state", state);
-            addLikeFilter(predicates, root, cb, "country", country);
-            addLikeFilter(predicates, root, cb, "zipCode", zipCode);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("street"), street);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("buildingName"), buildingName);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("city"), city);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("state"), state);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("country"), country);
+            FilterUtils.addLikeFilter(predicates, cb, root.get("zipCode"), zipCode);
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-    }
-
-    private void addLikeFilter(List<Predicate> predicates, Root<Address> root,
-            jakarta.persistence.criteria.CriteriaBuilder cb, String field, String value) {
-        if (value != null && !value.isBlank()) {
-            predicates.add(cb.like(cb.lower(root.<String>get(field)),
-                    "%" + value.toLowerCase(Locale.ROOT) + "%"));
-        }
     }
 
     private ResponseWrapper<AddressDTO> getPaginatedAddresses(Specification<Address> spec, Integer pageNumber, Integer pageSize,

@@ -11,6 +11,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Cart;
 import com.ecommerce.springecom.model.CartItem;
 import com.ecommerce.springecom.model.Product;
+import com.ecommerce.springecom.model.User;
 import com.ecommerce.springecom.payload.AddCartItemRequest;
 import com.ecommerce.springecom.payload.CartDTO;
 import com.ecommerce.springecom.payload.CartItemsCountDTO;
@@ -28,9 +30,13 @@ import com.ecommerce.springecom.repository.CartItemRepository;
 import com.ecommerce.springecom.repository.CartRepository;
 import com.ecommerce.springecom.repository.ProductRepository;
 import com.ecommerce.springecom.util.AuthUtil;
+import com.ecommerce.springecom.util.FilterUtils;
 import com.ecommerce.springecom.util.PaginationValidator;
 import com.ecommerce.springecom.util.SortUtils;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -116,15 +122,17 @@ public class CartServiceImp implements CartService {
                 });
     }
 
+
     @Override
     @Transactional(readOnly = true)
-    public CartResponse getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+    public ResponseWrapper<CartDTO> getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String username, String email) {
         PaginationValidator.validatePageNumberAndSize(pageNumber, pageSize);
 
         Sort sortByAndOrder = SortUtils.getSortByAndOrder(Cart.class, sortBy, sortOrder);
 
         PageRequest pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
-        Page<Cart> cartPage = cartRepository.findAll(pageDetails);
+        Page<Cart> cartPage = cartRepository.findAll(buildCartSpecification(username, email), pageDetails);
         List<Cart> carts = cartPage.getContent();
         if (carts.isEmpty()) {
             throw new ResourceNotFoundException("Carts", "pageNumber", pageNumber.longValue());
@@ -140,6 +148,16 @@ public class CartServiceImp implements CartService {
         cartResponse.setTotalElements(cartPage.getTotalElements());
         cartResponse.setTotalPages(cartPage.getTotalPages());
         return cartResponse;
+    }
+
+    private Specification<Cart> buildCartSpecification(String username, String email) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            Join<Cart, User> user = root.join("user", JoinType.LEFT);
+            FilterUtils.addLikeFilter(predicates, cb, user.get("username"), username);
+            FilterUtils.addLikeFilter(predicates, cb, user.get("email"), email);
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
     }
 
     @Override

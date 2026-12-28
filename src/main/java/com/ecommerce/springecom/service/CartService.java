@@ -11,7 +11,8 @@ public interface CartService {
 
     CartDTO addProductsToCart(List<AddCartItemRequest> items);
 
-    ResponseWrapper<CartDTO> getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+    ResponseWrapper<CartDTO> getAllCarts(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,
+            String username, String email);
 
     CartDTO getUserCart();
 

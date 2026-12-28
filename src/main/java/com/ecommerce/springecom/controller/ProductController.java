@@ -35,7 +35,7 @@ public class ProductController {
     private ProductService productService;
 
     @GetMapping("/public/products")
-    @Operation(summary = "Get all products", description = "Returns a paginated and sorted list of all products")
+    @Operation(summary = "Get all products", description = "Returns a paginated, sorted and filtered list of all products")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Products retrieved successfully")
     })
@@ -43,13 +43,15 @@ public class ProductController {
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,
-            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder) {
-        return new ResponseEntity<>(productService.getAllProducts(pageNumber, pageSize, sortBy, sortOrder),
-                HttpStatus.OK);
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive product name filter") @RequestParam(required = false) String productName,
+            @Parameter(description = "Partial, case-insensitive description filter") @RequestParam(required = false) String description) {
+        return new ResponseEntity<>(productService.getAllProducts(pageNumber, pageSize, sortBy, sortOrder,
+                productName, description), HttpStatus.OK);
     }
 
     @GetMapping("/public/categories/{categoryId}/products")
-    @Operation(summary = "Get products by category", description = "Returns a paginated and sorted list of products in a category")
+    @Operation(summary = "Get products by category", description = "Returns a paginated, sorted and filtered list of products in a category")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Products retrieved successfully")
     })
@@ -58,14 +60,17 @@ public class ProductController {
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,
-            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder) {
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive product name filter") @RequestParam(required = false) String productName,
+            @Parameter(description = "Partial, case-insensitive description filter") @RequestParam(required = false) String description) {
         return new ResponseEntity<>(
-                productService.getProductsByCategory(categoryId, pageNumber, pageSize, sortBy, sortOrder),
+                productService.getProductsByCategory(categoryId, pageNumber, pageSize, sortBy, sortOrder,
+                        productName, description),
                 HttpStatus.OK);
     }
 
     @GetMapping("public/products/keyword/{keyword}")
-    @Operation(summary = "Search products by keyword", description = "Returns a paginated and sorted list of products matching a keyword")
+    @Operation(summary = "Search products by keyword", description = "Returns a paginated, sorted and filtered list of products matching a keyword")
     @ApiResponses({
             @ApiResponse(responseCode = "302", description = "Products found")
     })
@@ -74,9 +79,13 @@ public class ProductController {
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,
-            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder) {
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive product name filter") @RequestParam(required = false) String productName,
+            @Parameter(description = "Partial, case-insensitive description filter") @RequestParam(required = false) String description) {
         return new ResponseEntity<>(
-                productService.getProductsByKeyword(keyword, pageNumber, pageSize, sortBy, sortOrder), HttpStatus.FOUND);
+                productService.getProductsByKeyword(keyword, pageNumber, pageSize, sortBy, sortOrder,
+                        productName, description),
+                HttpStatus.FOUND);
     }
 
     @GetMapping("/public/products/{productId}")
@@ -128,7 +137,7 @@ public class ProductController {
     }
 
     @GetMapping("/seller/products")
-    @Operation(summary = "Get seller products", description = "Returns a paginated and sorted list of products for the authenticated seller")
+    @Operation(summary = "Get seller products", description = "Returns a paginated, sorted and filtered list of products for the authenticated seller")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Seller products retrieved successfully")
     })
@@ -136,9 +145,11 @@ public class ProductController {
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_PRODUCTS_BY, required = false) String sortBy,
-            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder) {
-        return new ResponseEntity<>(productService.getProductsBySeller(pageNumber, pageSize, sortBy, sortOrder),
-                HttpStatus.OK);
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive product name filter") @RequestParam(required = false) String productName,
+            @Parameter(description = "Partial, case-insensitive description filter") @RequestParam(required = false) String description) {
+        return new ResponseEntity<>(productService.getProductsBySeller(pageNumber, pageSize, sortBy, sortOrder,
+                productName, description), HttpStatus.OK);
     }
 
 }

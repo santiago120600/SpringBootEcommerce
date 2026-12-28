@@ -50,7 +50,7 @@ public class CartController {
     }
 
     @GetMapping("/carts")
-    @Operation(summary = "Get all carts", description = "Returns a paginated and sorted list of all carts")
+    @Operation(summary = "Get all carts", description = "Returns a paginated, sorted and filtered list of all carts")
     @ApiResponses({
             @ApiResponse(responseCode = "302", description = "Carts retrieved successfully")
     })
@@ -58,9 +58,11 @@ public class CartController {
             @Parameter(description = "Page number") @RequestParam(name = "pageNumber", defaultValue = AppConstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @Parameter(description = "Page size") @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE, required = false) Integer pageSize,
             @Parameter(description = "Field to sort by") @RequestParam(name = "sortBy", defaultValue = AppConstants.SORT_CARTS_BY, required = false) String sortBy,
-            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder
+            @Parameter(description = "Sort direction (asc/desc)") @RequestParam(name = "sortOrder", defaultValue = AppConstants.SORT_DIR, required = false) String sortOrder,
+            @Parameter(description = "Partial, case-insensitive username filter") @RequestParam(required = false) String username,
+            @Parameter(description = "Partial, case-insensitive email filter") @RequestParam(required = false) String email
     ) {
-        ResponseWrapper<CartDTO> cartDTOs = cartService.getAllCarts(pageNumber, pageSize, sortBy, sortOrder);
+        ResponseWrapper<CartDTO> cartDTOs = cartService.getAllCarts(pageNumber, pageSize, sortBy, sortOrder, username, email);
         return new ResponseEntity<ResponseWrapper<CartDTO>>(cartDTOs, HttpStatus.FOUND);
     }
 
@@ -80,6 +82,7 @@ public class CartController {
             @ApiResponse(responseCode = "200", description = "Product quantity updated successfully")
     })
     public ResponseEntity<CartDTO> updateProductQuantity(
+
             @Parameter(description = "Product ID") @PathVariable Long productId,
             @Parameter(description = "Cart ID") @PathVariable Long cartId,
             @RequestBody UpdateCartItemQuantityRequest request) {
