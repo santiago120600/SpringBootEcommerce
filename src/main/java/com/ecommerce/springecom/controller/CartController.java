@@ -76,6 +76,17 @@ public class CartController {
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
     }
 
+    @GetMapping("/carts/{cartId}")
+    @Operation(summary = "Get cart by ID", description = "Returns a single cart by its ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Cart retrieved successfully")
+    })
+    public ResponseEntity<CartDTO> getCartById(
+            @Parameter(description = "Cart ID") @PathVariable Long cartId) {
+        CartDTO cartDTO = cartService.getCartById(cartId);
+        return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
+    }
+
     @PatchMapping("/carts/{cartId}/products/{productId}")
     @Operation(summary = "Update product quantity", description = "Updates the quantity of a product in a cart")
     @ApiResponses({

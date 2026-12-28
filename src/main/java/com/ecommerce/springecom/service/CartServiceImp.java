@@ -167,6 +167,14 @@ public class CartServiceImp implements CartService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public CartDTO getCartById(Long cartId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId", cartId));
+        return mapCartToDTO(cart);
+    }
+
+    @Override
     @Transactional
     public CartDTO updateProductQuantity(Long productId, Long cartId, Integer quantity) {
         if (quantity == null || quantity <= 0) {
