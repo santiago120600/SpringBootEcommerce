@@ -2,10 +2,8 @@ package com.ecommerce.springecom.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -20,6 +18,8 @@ import com.ecommerce.springecom.exceptions.APIException;
 import com.ecommerce.springecom.exceptions.ResourceNotFoundException;
 import com.ecommerce.springecom.model.Address;
 import com.ecommerce.springecom.model.AppRole;
+import com.ecommerce.springecom.model.Cart;
+import com.ecommerce.springecom.model.CartItem;
 import com.ecommerce.springecom.model.Order;
 import com.ecommerce.springecom.model.OrderItem;
 import com.ecommerce.springecom.model.OrderStatus;
@@ -35,6 +35,8 @@ import com.ecommerce.springecom.payload.PaymentDTO;
 import com.ecommerce.springecom.payload.ProductDTO;
 import com.ecommerce.springecom.payload.ResponseWrapper;
 import com.ecommerce.springecom.repository.AddressRepository;
+import com.ecommerce.springecom.repository.CartItemRepository;
+import com.ecommerce.springecom.repository.CartRepository;
 import com.ecommerce.springecom.repository.OrderItemRepository;
 import com.ecommerce.springecom.repository.OrderRepository;
 import com.ecommerce.springecom.repository.PaymentRepository;
@@ -57,11 +59,15 @@ public class OrderServiceImp implements OrderService {
 
     private OrderItemRepository orderItemRepository;
 
+    private CartItemRepository cartItemRepository;
+
     private PaymentRepository paymentRepository;
 
     private ProductRepository productRepository;
 
     private AddressRepository addressRepository;
+
+    private CartRepository cartRepository;
 
     private AuthUtil authUtil;
 
@@ -70,11 +76,18 @@ public class OrderServiceImp implements OrderService {
     @Override
     @Transactional
     public OrderDTO createOrder(OrderRequestDTO orderRequest) {
-        if (orderRequest == null || orderRequest.getItems() == null || orderRequest.getItems().isEmpty()) {
-            throw new APIException("At least one order item is required");
+        if (orderRequest == null || orderRequest.getCart_id() == null) {
+            throw new APIException("Cart ID is required");
         }
 
         User user = authUtil.loggedInUser();
+        Cart cart = cartRepository.findById(orderRequest.getCart_id())
+                .orElseThrow(() -> new ResourceNotFoundException("Cart", "cartId",
+                        orderRequest.getCart_id()));
+        if (cart.getUser() == null || !cart.getUser().getUserId().equals(user.getUserId())) {
+            throw new APIException("Cart does not belong to the logged in user");
+        }
+
         Address address = addressRepository.findById(orderRequest.getAddress_id())
                 .orElseThrow(() -> new ResourceNotFoundException("Address", "addressId",
                         orderRequest.getAddress_id()));
@@ -83,26 +96,23 @@ public class OrderServiceImp implements OrderService {
             throw new APIException("Address does not belong to the logged in user");
         }
 
-        Set<Long> seenProductIds = new HashSet<>();
+        List<CartItem> cartItems = new ArrayList<>(cart.getCartItems());
+        if (cartItems.isEmpty()) {
+            throw new APIException("Cart is empty");
+        }
+
         List<OrderItem> orderItems = new ArrayList<>();
         List<Product> productsToUpdate = new ArrayList<>();
         double totalAmount = 0.0;
-        for (OrderItemDTO itemRequest : orderRequest.getItems()) {
-            if (itemRequest == null || itemRequest.getProduct() == null
-                    || itemRequest.getProduct().getProductId() == null) {
-                throw new APIException("ProductId is required for every order item");
+        for (CartItem cartItem : cartItems) {
+            Product product = cartItem.getProduct();
+            if (product == null) {
+                throw new APIException("Product is required for every cart item");
             }
-            if (itemRequest.getQuantity() == null || itemRequest.getQuantity() <= 0) {
-                throw new APIException("Quantity must be greater than zero for every order item");
+            Integer quantity = cartItem.getQuantity();
+            if (quantity == null || quantity <= 0) {
+                throw new APIException("Quantity must be greater than zero for every cart item");
             }
-            Long productId = itemRequest.getProduct().getProductId();
-            if (!seenProductIds.add(productId)) {
-                throw new APIException("Duplicate productId values are not allowed");
-            }
-
-            Product product = productRepository.findById(productId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
-            int quantity = itemRequest.getQuantity();
             if (product.getQuantity() < quantity) {
                 throw new APIException(String.format(
                         "Not enough %s in stock. Available quantity: %d",
@@ -143,6 +153,11 @@ public class OrderServiceImp implements OrderService {
         List<OrderItem> savedOrderItems = orderItemRepository.saveAll(orderItems);
         productRepository.saveAll(productsToUpdate);
         savedOrder.setOrderItems(savedOrderItems);
+
+        cart.getCartItems().clear();
+        cartItemRepository.deleteAll(cartItems);
+        cart.setTotalPrice(0.0);
+        cartRepository.save(cart);
 
         return mapOrderToDTO(savedOrder);
     }

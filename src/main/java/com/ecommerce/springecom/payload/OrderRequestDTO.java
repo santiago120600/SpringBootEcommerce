@@ -1,11 +1,7 @@
 package com.ecommerce.springecom.payload;
 
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -19,10 +15,10 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Request payload for creating an order")
 public class OrderRequestDTO {
 
-    @Schema(description = "Items to include in the order")
-    @Valid
-    @NotEmpty(message = "At least one order item is required")
-    private List<OrderItemDTO> items;
+    @Schema(description = "ID of the cart containing the products to order", example = "1")
+    @NotNull(message = "Cart ID is required")
+    @Positive(message = "Cart ID must be greater than zero")
+    private Long cart_id;
 
     @Schema(description = "ID of the delivery address", example = "1")
     @NotNull(message = "Address ID is required")

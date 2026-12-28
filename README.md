@@ -161,7 +161,7 @@ All order endpoints require authentication. Users can read, update, and delete o
 
 Order lists default to `sortBy=orderId`. `orderStatus` filters by enum name (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`, case-insensitive); `paymentMethod` is a partial, case-insensitive filter.
 
-Create body fields: `items` (`[{"product": {"productId": 1}, "quantity": 2}]`), `address_id`, `paymentMethod`, and optional `pgPaymentId`, `pgStatus`, `pgResponseMessage`, `pgName`. The address must belong to the caller, stock is checked and deducted, and totals are calculated from each product's `specialPrice`.
+Create body fields: `cart_id`, `address_id`, `paymentMethod`, and optional `pgPaymentId`, `pgStatus`, `pgResponseMessage`, `pgName`. The cart and address must belong to the caller, the cart must not be empty, stock is checked and deducted, and totals are calculated from the cart's products using each product's `specialPrice`. Order items are created from the cart's products, then the cart is cleared.
 
 Update body fields: `orderStatus`, `address_id`, `paymentMethod`, `pgPaymentId`, `pgStatus`, `pgResponseMessage`, `pgName`.
 
