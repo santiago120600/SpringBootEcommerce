@@ -1,6 +1,6 @@
 # Springecom
 
-A Spring Boot REST API for an e-commerce backend. It provides JWT cookie-based authentication with role-based access (`USER`, `SELLER`, `ADMIN`), product and category management, and a per-user shopping cart.
+A Spring Boot REST API for an e-commerce backend. It provides JWT cookie-based authentication with role-based access (`USER`, `SELLER`, `ADMIN`), product and category management, a per-user shopping cart, addresses, and orders.
 
 ## Tech stack
 
@@ -78,7 +78,7 @@ curl -X POST http://localhost:8080/api/auth/signup \
 
 ## API reference
 
-Pagination query parameters on list endpoints default to `pageNumber=0`, `pageSize=50`, `sortBy=<id field>`, `sortOrder=asc` (`asc` / `desc`).
+Pagination query parameters on list endpoints default to `pageNumber=0`, `pageSize=50`, `sortBy=<id field>`, `sortOrder=asc` (`asc` / `desc`). Paginated responses use `ResponseWrapper` (`content`, `pageNumber`, `pageSize`, `totalElements`, `totalPages`, `lastPage`) and support resource-specific filters listed below.
 
 ### Authentication (`/api/auth`)
 
@@ -131,6 +131,40 @@ All cart endpoints require authentication and operate on the authenticated user'
 | DELETE | `/api/carts/{cartId}/products` | Remove several products `{"productIds":[1,2]}` |
 | DELETE | `/api/carts/{cartId}/clear` | Clear a cart |
 
+### Addresses
+
+All address endpoints require authentication.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/addresses` | List all addresses (paginated; filters `street`, `buildingName`, `city`, `state`, `country`, `zipCode`) |
+| GET | `/api/addresses/{addressId}` | Get an address by id |
+| GET | `/api/users/addresses` | List the current user's addresses (paginated; same filters) |
+| POST | `/api/addresses` | Create an address for the current user |
+| PUT | `/api/addresses/{addressId}` | Update an address |
+| DELETE | `/api/addresses/{addressId}` | Delete an address |
+
+Address body fields: `street`, `buildingName`, `city`, `state`, `country`, `zipCode` (all required).
+
+### Orders
+
+All order endpoints require authentication. Users can read, update, and delete only their own orders; admins can access any order. The all-orders list is restricted to admins through `/api/admin/**`.
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| POST | `/api/orders` | Authenticated | Create an order for the current user |
+| GET | `/api/orders` | Authenticated | List the current user's orders (paginated; filters `orderStatus`, `paymentMethod`) |
+| GET | `/api/orders/{orderId}` | Owner or admin | Get an order by id |
+| GET | `/api/admin/orders` | Admin | List all orders (paginated; filters `orderStatus`, `paymentMethod`) |
+| PUT | `/api/orders/{orderId}` | Owner or admin | Update order status, address, and payment details |
+| DELETE | `/api/orders/{orderId}` | Owner or admin | Delete an order, its items, and payment |
+
+Order lists default to `sortBy=orderId`. `orderStatus` filters by enum name (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`, case-insensitive); `paymentMethod` is a partial, case-insensitive filter.
+
+Create body fields: `items` (`[{"product": {"productId": 1}, "quantity": 2}]`), `address_id`, `paymentMethod`, and optional `pgPaymentId`, `pgStatus`, `pgResponseMessage`, `pgName`. The address must belong to the caller, stock is checked and deducted, and totals are calculated from each product's `specialPrice`.
+
+Update body fields: `orderStatus`, `address_id`, `paymentMethod`, `pgPaymentId`, `pgStatus`, `pgResponseMessage`, `pgName`.
+
 ## Configuration
 
 Settings live in `src/main/resources/application.properties`:
@@ -149,14 +183,14 @@ Settings live in `src/main/resources/application.properties`:
 ```
 src/main/java/com/ecommerce/springecom/
   config/        App constants, ModelMapper bean, OpenAPI security config
-  controller/    Auth, Product, Category, Cart REST controllers
+  controller/    Auth, Product, Category, Cart, Address, Order REST controllers
   exceptions/    GlobalExceptionHandler, APIException, ResourceNotFoundException
   model/         JPA entities (User, Role, Product, Category, Cart, CartItem, Order, ...)
   payload/       Request/response DTOs
   repository/    Spring Data JPA repositories
   security/      Security filter chain, JWT filter/utils, UserDetails, auth DTOs
   service/       Business logic and image file storage
-  util/          Auth helpers, pagination validation, sorting helpers
+  util/          Auth helpers, filtering, pagination validation, sorting helpers
 src/main/resources/
   application.properties
   INSERT_QUERY.sql
